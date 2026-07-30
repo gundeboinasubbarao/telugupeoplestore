@@ -10,11 +10,6 @@
 </head>
 <body class="pro-body">
 
-<!-- Top Announcement Banner -->
-<div class="announcement-bar">
-    <i class="fa-solid fa-gift text-yellow"></i> FREE EXPRESS SHIPPING ON ORDERS OVER ₹500 &nbsp;|&nbsp; ⚡ 100% AUTHENTIC QUALITY GUARANTEED
-</div>
-
 <nav class="navbar pro-nav">
     <div class="mobile-app-header-strip">
         <div class="loc-pill">
@@ -29,7 +24,7 @@
 
     <div class="logo">
         <a href="/" style="color:white; text-decoration:none;">
-            🛒 TeluguPeopleStore <span class="flipkart-plus-badge">Explore <i>Plus</i> ✦</span>
+            🛒 TeluguPeopleStore
         </a>
     </div>
 
@@ -60,7 +55,7 @@
     </div>
 </nav>
 
-<!-- Mobile Quick Category Horizontal Pills Bar (Blinkit / Zepto Style) -->
+<!-- Mobile Quick Category Horizontal Pills Bar -->
 <div class="mobile-cat-scroll-bar">
     <a href="/" class="mobile-cat-pill {% if not selected_category %}active{% endif %}">
         <span class="pill-icon">🌟</span>
@@ -77,7 +72,7 @@
 </div>
 
 <!-- Hero Top Section with Split Banner & Side Video -->
-<div class="hero-wrapper" style="margin: 30px auto 45px auto;">
+<div class="hero-wrapper" style="margin: 20px auto 35px auto;">
     <div class="hero-split-container">
         <!-- Left Side: Slide Banner Carousel -->
         <div class="hero-left-banner">
@@ -113,7 +108,7 @@
 </div>
 
 <!-- Trust Badges Strip -->
-<div class="trust-badges-strip" style="margin: 45px auto 55px auto;">
+<div class="trust-badges-strip" style="margin: 30px auto 40px auto;">
     <div class="trust-badge-card">
         <div class="trust-icon"><i class="fa-solid fa-truck-fast text-green"></i></div>
         <div class="trust-text">
@@ -144,26 +139,23 @@
     </div>
 </div>
 
-<!-- Shop By Category Section (Spacious Card Container) -->
-<section class="categories-section-box" style="width: 95%; max-width: 1300px; margin: 55px auto; background: white; border-radius: 24px; padding: 35px 30px; box-shadow: 0 4px 25px rgba(0,0,0,0.03); border: 1px solid #e2e8f0;">
-    <div class="section-title-wrap" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:25px; padding-bottom:15px; border-bottom:1px solid #f1f5f9;">
-        <div>
-            <h2 style="font-size:24px; font-weight:800; color:#0f172a; margin:0 0 4px 0;"><i class="fa-solid fa-layer-group text-green"></i> Shop by Category</h2>
-            <p style="margin:0; font-size:13.5px; color:#64748b;">Browse our handpicked regional collections</p>
-        </div>
-        <a href="/categories" style="color:#059669; font-weight:800; text-decoration:none; font-size:14px;">View All Categories <i class="fa-solid fa-chevron-right"></i></a>
+<!-- Shop By Category Section -->
+<section class="categories-section-box" style="width: 95%; max-width: 1300px; margin: 40px auto; background: white; border-radius: 20px; padding: 25px 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid #e2e8f0;">
+    <div class="section-title-wrap" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid #f1f5f9;">
+        <h2 style="font-size:22px; font-weight:800; color:#0f172a; margin:0;"><i class="fa-solid fa-layer-group text-green"></i> Shop by Category</h2>
+        <a href="/categories" style="color:#059669; font-weight:800; text-decoration:none; font-size:13.5px;">View All Categories <i class="fa-solid fa-chevron-right"></i></a>
     </div>
 
-    <div class="category-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px;">
+    <div class="category-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px;">
         <a href="/" class="category-card {% if not selected_category %}active{% endif %}">
-            <span style="font-size:32px;">🌟</span>
+            <span style="font-size:30px;">🌟</span>
             <span style="font-weight:800;">All Items</span>
         </a>
 
         {% if categories %}
             {% for cat in categories %}
             <a href="/?category={{ cat['name'] }}" class="category-card {% if selected_category == cat['name'] %}active{% endif %}">
-                <span style="font-size:32px;">{{ cat['icon'] }}</span>
+                <span style="font-size:30px;">{{ cat['icon'] }}</span>
                 <span style="font-weight:800;">{{ cat['name'] }}</span>
             </a>
             {% endfor %}
@@ -171,133 +163,103 @@
     </div>
 </section>
 
-<!-- Today's Deals Section (Spacious Card Container) -->
-<section class="deals-section-box" style="width: 95%; max-width: 1300px; margin: 55px auto; background: #fff7ed; border-radius: 24px; padding: 35px 30px; border: 1.5px solid #ffedd5; box-shadow: 0 4px 20px rgba(249,115,22,0.04);">
-    <div class="section-title-wrap" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:25px; padding-bottom:15px; border-bottom:1px solid #ffedd5;">
-        <div>
-            <h2 style="font-size:24px; font-weight:800; color:#9a3412; margin:0 0 4px 0;"><i class="fa-solid fa-bolt text-yellow"></i> Flash Deals & Discounts</h2>
-            <p style="margin:0; font-size:13.5px; color:#c2410c;">Exclusive discounts and limited-time savings</p>
-        </div>
-        <a href="/offers" style="color:#ea580c; font-weight:800; text-decoration:none; font-size:14px;">All Special Offers <i class="fa-solid fa-chevron-right"></i></a>
+<!-- Today's Deals Section -->
+<section class="deals-section-box" style="width: 95%; max-width: 1300px; margin: 40px auto; background: #fff7ed; border-radius: 20px; padding: 25px 20px; border: 1.5px solid #ffedd5; box-shadow: 0 4px 20px rgba(249,115,22,0.04);">
+    <div class="section-title-wrap" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid #ffedd5;">
+        <h2 style="font-size:22px; font-weight:800; color:#9a3412; margin:0;"><i class="fa-solid fa-bolt text-yellow"></i> Flash Deals & Discounts</h2>
+        <a href="/offers" style="color:#ea580c; font-weight:800; text-decoration:none; font-size:13.5px;">All Special Offers <i class="fa-solid fa-chevron-right"></i></a>
     </div>
 
-    <div class="deal-container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:20px;">
+    <div class="deal-container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
         {% if deals %}
             {% for deal in deals %}
-            <div class="deal-box" style="background:white; padding:20px; border-radius:16px; border:1px solid #fed7aa; box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-                <h3 style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:6px;">{{ deal['icon'] }} {{ deal['title'] }}</h3>
-                <p style="font-size:14px; font-weight:800; color:#ea580c; margin:0;">{{ deal['discount'] }}</p>
+            <div class="deal-box" style="background:white; padding:18px; border-radius:14px; border:1px solid #fed7aa; box-shadow:0 3px 10px rgba(0,0,0,0.03);">
+                <h3 style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:4px;">{{ deal['icon'] }} {{ deal['title'] }}</h3>
+                <p style="font-size:13.5px; font-weight:800; color:#ea580c; margin:0;">{{ deal['discount'] }}</p>
             </div>
             {% endfor %}
         {% else %}
-            <div class="deal-box" style="background:white; padding:20px; border-radius:16px; border:1px solid #fed7aa; box-shadow:0 4px 15px rgba(0,0,0,0.03);">
-                <h3 style="font-size:18px; font-weight:800; color:#0f172a; margin-bottom:6px;">⚡ Special Mega Discount</h3>
-                <p style="font-size:14px; font-weight:800; color:#ea580c; margin:0;">Up to 40% OFF on Pickles & Sweets</p>
+            <div class="deal-box" style="background:white; padding:18px; border-radius:14px; border:1px solid #fed7aa; box-shadow:0 3px 10px rgba(0,0,0,0.03);">
+                <h3 style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:4px;">⚡ Special Mega Discount</h3>
+                <p style="font-size:13.5px; font-weight:800; color:#ea580c; margin:0;">Up to 40% OFF on Pickles & Sweets</p>
             </div>
         {% endif %}
     </div>
 </section>
 
-<!-- Products Grid Section (Spacious Card Container) -->
-<section class="products-section-box" id="products" style="width: 95%; max-width: 1300px; margin: 55px auto;">
+<!-- Clean Products Grid Section (Only Product Photo, Name, and Price) -->
+<section class="products-section-box" id="products" style="width: 95%; max-width: 1300px; margin: 40px auto;">
     {% if selected_category %}
-    <div style="display: flex; justify-content: space-between; align-items: center; background: #ecfdf5; border: 1.5px solid #a7f3d0; padding: 18px 25px; border-radius: 20px; margin-bottom: 30px;">
-        <h2 style="color: #047857; margin: 0; font-size: 22px; font-weight: 800;"><i class="fa-solid fa-tag"></i> Category: "{{ selected_category }}"</h2>
-        <a href="/" style="background: #059669; color: white; text-decoration: none; padding: 10px 20px; border-radius: 12px; font-weight: 800; font-size: 14px;"><i class="fa-solid fa-xmark"></i> Show All Products</a>
+    <div style="display: flex; justify-content: space-between; align-items: center; background: #ecfdf5; border: 1.5px solid #a7f3d0; padding: 16px 20px; border-radius: 16px; margin-bottom: 25px;">
+        <h2 style="color: #047857; margin: 0; font-size: 20px; font-weight: 800;"><i class="fa-solid fa-tag"></i> Category: "{{ selected_category }}"</h2>
+        <a href="/" style="background: #059669; color: white; text-decoration: none; padding: 8px 16px; border-radius: 10px; font-weight: 800; font-size: 13.5px;"><i class="fa-solid fa-xmark"></i> Show All Products</a>
     </div>
     {% else %}
-    <div style="margin-bottom: 30px;">
-        <h2 style="font-size:26px; font-weight:800; color:#0f172a; margin:0 0 4px 0;"><i class="fa-solid fa-store text-green"></i> Featured Store Products</h2>
-        <p style="margin:0; font-size:14px; color:#64748b;">Authentic, fresh, and handpicked items delivered fast</p>
+    <div style="margin-bottom: 25px;">
+        <h2 style="font-size:24px; font-weight:800; color:#0f172a; margin:0;"><i class="fa-solid fa-store text-green"></i> Store Products</h2>
     </div>
     {% endif %}
 
     {% if products %}
-    <div class="products-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px;">
+    <div class="products-grid-clean">
         {% for product in products %}
-        <div class="card product-card-pro" style="position: relative; background:white; border-radius:20px; border:1px solid #e2e8f0; overflow:hidden; box-shadow:0 4px 20px rgba(0,0,0,0.04); display:flex; flex-direction:column; transition:transform 0.2s, box-shadow 0.2s;">
-            {% set orig = product['original_price'] or (product['price'] + 50) %}
-            {% set savings = orig - product['price'] %}
-            {% set pct = ((savings / orig) * 100) | round | int %}
-
-            {% if savings > 0 %}
-            <span style="position: absolute; top: 12px; left: 12px; background: #dc2626; color: white; font-weight: 800; font-size: 11.5px; padding: 4px 10px; border-radius: 8px; box-shadow: 0 4px 10px rgba(220,38,38,0.3); z-index: 2;">
-                {{ pct }}% OFF
-            </span>
-            {% endif %}
-
-            <a href="/product/{{ product['id'] if product['id'] else product[0] }}" style="background:#f8fafc; padding:15px; display:block; text-align:center;">
-                <img src="{{ url_for('static', filename='images/' + (product['image'] if product['image'] else product[3])) }}" alt="{{ product['name'] if product['name'] else product[1] }}" class="product-img" style="height:180px; width:100%; object-fit:contain;">
+        <div class="product-card-clean">
+            <a href="/product/{{ product['id'] if product['id'] else product[0] }}" class="img-link-clean">
+                <img src="{{ url_for('static', filename='images/' + (product['image'] if product['image'] else product[3])) }}" alt="{{ product['name'] if product['name'] else product[1] }}" class="product-img-clean">
             </a>
 
-            <div class="card-content" style="padding: 16px; display: flex; flex-direction: column; flex: 1;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <span class="category-badge" style="background: #f1f5f9; color: #475569; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px;">
-                        🏷️ {{ product['category'] if product['category'] else 'Special' }}
-                    </span>
-                    <span class="rating-badge-fk"><i class="fa-solid fa-star"></i> 4.8</span>
-                </div>
-
-                <h3 style="font-size: 15px; font-weight: 800; line-height: 1.35; margin-bottom: 10px; height: 42px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;">
-                    <a href="/product/{{ product['id'] if product['id'] else product[0] }}" style="text-decoration:none; color:#0f172a;">
+            <div class="card-content-clean">
+                <h3 class="product-name-clean">
+                    <a href="/product/{{ product['id'] if product['id'] else product[0] }}">
                         {{ product['name'] if product['name'] else product[1] }}
                     </a>
                 </h3>
 
-                <div class="price-row-fk" style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 15px;">
-                    <span class="price" style="font-size: 22px; font-weight: 800; color: #059669;">₹{{ product['price'] if product['price'] else product[2] }}</span>
-                    {% if orig > (product['price'] if product['price'] else product[2]) %}
-                    <span class="orig-price" style="font-size: 13.5px; color: #94a3b8; text-decoration: line-through;">₹{{ orig }}</span>
-                    <span class="off-pct" style="font-size: 12px; color: #059669; font-weight: 800;">{{ pct }}% off</span>
-                    {% endif %}
-                </div>
-
-                <div style="display: flex; gap: 8px; margin-top: auto;">
-                    <a href="/add_to_cart/{{ product['id'] if product['id'] else product[0] }}" class="btn-action-lg cart-btn" style="flex: 1; text-align: center; text-decoration: none; font-size: 13px; padding: 11px; background: #059669; color: white; border-radius: 12px; font-weight: 800;"><i class="fa-solid fa-cart-plus"></i> Add To Cart</a>
-                    <a href="/buy_now/{{ product['id'] if product['id'] else product[0] }}" class="btn-action-lg buy-btn" style="background: #ea580c; color: white; text-decoration: none; font-size: 13px; padding: 11px 14px; border-radius: 12px; font-weight: 800;"><i class="fa-solid fa-bolt"></i> Buy Now</a>
+                <div class="product-price-clean">
+                    ₹{{ product['price'] if product['price'] else product[2] }}
                 </div>
             </div>
         </div>
         {% endfor %}
     </div>
     {% else %}
-    <div style="text-align:center; padding:60px 20px; background:white; border-radius:24px; border:1px solid #e2e8f0;">
-        <i class="fa-solid fa-box-open" style="font-size:48px; color:#cbd5e1; margin-bottom:12px;"></i>
-        <h3 style="font-size:20px; font-weight:800; color:#0f172a;">No Products Found</h3>
-        <p style="color:#64748b; margin-bottom:15px;">Try searching for a different keyword or category.</p>
-        <a href="/" style="background:#059669; color:white; text-decoration:none; padding:12px 24px; border-radius:12px; font-weight:800; font-size:14px;">Browse All Products</a>
+    <div style="text-align:center; padding:50px 20px; background:white; border-radius:20px; border:1px solid #e2e8f0;">
+        <i class="fa-solid fa-box-open" style="font-size:40px; color:#cbd5e1; margin-bottom:10px;"></i>
+        <h3 style="font-size:18px; font-weight:800; color:#0f172a;">No Products Found</h3>
+        <p style="color:#64748b; margin-bottom:15px; font-size:13.5px;">Try searching for a different keyword or category.</p>
+        <a href="/" style="background:#059669; color:white; text-decoration:none; padding:10px 20px; border-radius:10px; font-weight:800; font-size:13.5px;">Browse All Products</a>
     </div>
     {% endif %}
 </section>
 
-<!-- Customer Support Contact & Message Box Section (Spacious Card Container) -->
-<section style="width: 95%; max-width: 1300px; margin: 65px auto 40px auto; background: white; border-radius: 24px; padding: 40px; box-shadow: 0 5px 25px rgba(0,0,0,0.04); border: 1px solid #e2e8f0;">
-    <div style="display: flex; gap: 40px; flex-wrap: wrap; align-items: center;">
+<!-- Customer Support Contact & Message Box Section -->
+<section style="width: 95%; max-width: 1300px; margin: 50px auto 30px auto; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.04); border: 1px solid #e2e8f0;">
+    <div style="display: flex; gap: 35px; flex-wrap: wrap; align-items: center;">
         <div style="flex: 1; min-width: 280px;">
-            <span style="background: #ecfdf5; color: #047857; padding: 6px 16px; border-radius: 20px; font-size: 13px; font-weight: 800;"><i class="fa-solid fa-headset"></i> 24/7 HELPLINE SUPPORT</span>
-            <h2 style="font-size: 28px; font-weight: 800; margin: 15px 0 10px; color: #0f172a;">Need Help or Have a Question?</h2>
-            <p style="color: #64748b; line-height: 1.6; margin-bottom: 25px;">Our dedicated Customer Care support team is available to assist with your orders, returns, and product inquiries.</p>
+            <span style="background: #ecfdf5; color: #047857; padding: 5px 14px; border-radius: 20px; font-size: 12.5px; font-weight: 800;"><i class="fa-solid fa-headset"></i> 24/7 HELPLINE SUPPORT</span>
+            <h2 style="font-size: 26px; font-weight: 800; margin: 12px 0 10px; color: #0f172a;">Need Help or Have a Question?</h2>
+            <p style="color: #64748b; line-height: 1.6; margin-bottom: 20px; font-size: 14px;">Our dedicated Customer Care support team is available to assist with your orders, returns, and product inquiries.</p>
             
-            <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; padding: 22px; border-radius: 20px; display: flex; align-items: center; gap: 18px;">
-                <div style="font-size: 38px; color: #059669;"><i class="fa-solid fa-headset"></i></div>
+            <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; padding: 20px; border-radius: 18px; display: flex; align-items: center; gap: 16px;">
+                <div style="font-size: 34px; color: #059669;"><i class="fa-solid fa-headset"></i></div>
                 <div>
-                    <h4 style="margin: 0; color: #059669; font-size: 15px; font-weight: 800;">Customer Care Helpline & Support</h4>
-                    <p style="margin: 6px 0 3px; font-weight: 800; font-size: 18px; color: #0f172a;">📞 {{ cc_phone }} &nbsp;|&nbsp; <i class="fa-brands fa-whatsapp text-green"></i> {{ cc_whatsapp }}</p>
-                    <span style="font-size: 13px; color: #475569;"><i class="fa-solid fa-clock"></i> {{ cc_timing }}</span>
+                    <h4 style="margin: 0; color: #059669; font-size: 14.5px; font-weight: 800;">Customer Care Helpline & Support</h4>
+                    <p style="margin: 4px 0 2px; font-weight: 800; font-size: 17px; color: #0f172a;">📞 {{ cc_phone }} &nbsp;|&nbsp; <i class="fa-brands fa-whatsapp text-green"></i> {{ cc_whatsapp }}</p>
+                    <span style="font-size: 12.5px; color: #475569;"><i class="fa-solid fa-clock"></i> {{ cc_timing }}</span>
                 </div>
             </div>
         </div>
 
-        <div style="flex: 1.2; min-width: 280px; background: #f8fafc; padding: 35px; border-radius: 20px; border: 1px solid #e2e8f0;">
-            <h3 style="margin-bottom: 16px; color: #0f172a; font-size: 20px; font-weight: 800;"><i class="fa-solid fa-paper-plane text-green"></i> Write a Message to Support</h3>
+        <div style="flex: 1.2; min-width: 280px; background: #f8fafc; padding: 30px; border-radius: 18px; border: 1px solid #e2e8f0;">
+            <h3 style="margin-bottom: 14px; color: #0f172a; font-size: 19px; font-weight: 800;"><i class="fa-solid fa-paper-plane text-green"></i> Write a Message to Support</h3>
             <form action="/send_message" method="POST">
-                <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
-                    <input type="text" name="name" placeholder="Your Full Name" value="{{ username or '' }}" required style="flex:1; min-width: 140px; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; background:white;">
-                    <input type="text" name="phone" placeholder="Phone Number" required style="flex:1; min-width: 140px; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; background:white;">
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                    <input type="text" name="name" placeholder="Your Full Name" value="{{ username or '' }}" required style="flex:1; min-width: 140px; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; background:white;">
+                    <input type="text" name="phone" placeholder="Phone Number" required style="flex:1; min-width: 140px; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; background:white;">
                 </div>
-                <input type="email" name="email" placeholder="Email Address (Optional)" style="width: 100%; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; margin-bottom: 12px; background:white;">
-                <textarea name="message" placeholder="Type your message or inquiry here..." required style="width: 100%; height: 95px; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; resize: none; font-size: 14px; margin-bottom: 15px; font-family: inherit; background:white;"></textarea>
-                <button type="submit" style="width: 100%; background: #059669; color: white; border: none; padding: 14px; border-radius: 10px; font-weight: 800; font-size: 15px; cursor: pointer;"><i class="fa-solid fa-paper-plane"></i> Send Message to Support</button>
+                <input type="email" name="email" placeholder="Email Address (Optional)" style="width: 100%; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; margin-bottom: 10px; background:white;">
+                <textarea name="message" placeholder="Type your message or inquiry here..." required style="width: 100%; height: 90px; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; resize: none; font-size: 13.5px; margin-bottom: 14px; font-family: inherit; background:white;"></textarea>
+                <button type="submit" style="width: 100%; background: #059669; color: white; border: none; padding: 13px; border-radius: 10px; font-weight: 800; font-size: 14.5px; cursor: pointer;"><i class="fa-solid fa-paper-plane"></i> Send Message to Support</button>
             </form>
         </div>
     </div>
