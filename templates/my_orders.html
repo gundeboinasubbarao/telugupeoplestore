@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders & Order Tracking - TeluguPeopleStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body">
+
+<nav class="navbar pro-nav">
+    <div class="logo">
+        <a href="/" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore</a>
+    </div>
+    <div class="menu">
+        <a href="/"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="/categories"><i class="fa-solid fa-layer-group"></i> Categories</a>
+        <a href="/cart"><i class="fa-solid fa-cart-shopping"></i> Cart ({{ cart_count }})</a>
+        <a href="/my_orders" class="active"><i class="fa-solid fa-box-archive"></i> My Orders</a>
+        {% if username %}
+            <a href="/account"><i class="fa-solid fa-user"></i> {{ username }}</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        {% else %}
+            <a href="/login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="orders-page-wrapper">
+    <!-- Executive Page Header -->
+    <div class="orders-header-card">
+        <div class="header-text">
+            <h1>📦 My Orders & Live Tracking</h1>
+            <p>Track delivery fulfillment, payment confirmation, and return & refund progress in real-time.</p>
+        </div>
+        <div class="orders-summary-pills">
+            <div class="stat-pill">
+                <i class="fa-solid fa-boxes-packing text-green"></i>
+                <div>
+                    <span class="count">{{ orders|length }}</span>
+                    <span class="lbl">Total Orders</span>
+                </div>
+            </div>
+            <div class="stat-pill">
+                <i class="fa-solid fa-headset text-blue"></i>
+                <div>
+                    <span class="count">{{ cc_phone }}</span>
+                    <span class="lbl">Support Desk</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if request.args.get('return_success') %}
+    <div class="product-alert success">
+        <i class="fa-solid fa-circle-check"></i> Return request submitted successfully! Admin will review and schedule pickup.
+    </div>
+    {% endif %}
+
+    {% if orders %}
+        {% for order in orders %}
+        <div class="user-order-card-pro">
+            <!-- Order Header Bar -->
+            <div class="order-card-top-bar">
+                <div class="order-identity">
+                    <span class="order-number-badge"><i class="fa-solid fa-receipt"></i> Order #{{ order['id'] }}</span>
+                    {% if order['transaction_id'] %}
+                    <span class="txn-ref-badge" title="UPI Reference / Transaction ID">
+                        <i class="fa-solid fa-qrcode"></i> Txn Ref: <b>{{ order['transaction_id'] }}</b>
+                    </span>
+                    {% endif %}
+                </div>
+
+                <div class="order-status-pills">
+                    <!-- Payment Status -->
+                    {% if order['payment_status'] == 'Approved' %}
+                    <span class="status-badge-pro payment-approved" title="Payment verified and confirmed by Admin">
+                        <i class="fa-solid fa-circle-check"></i> Payment Approved
+                    </span>
+                    {% elif order['payment_status'] == 'Rejected' %}
+                    <span class="status-badge-pro payment-rejected" title="Payment rejected or not received">
+                        <i class="fa-solid fa-circle-xmark"></i> Payment Rejected
+                    </span>
+                    {% else %}
+                    <span class="status-badge-pro payment-pending" title="Payment verification in progress by Admin">
+                        <i class="fa-solid fa-clock"></i> Payment Verification Pending
+                    </span>
+                    {% endif %}
+
+                    <!-- Fulfillment Status -->
+                    {% if order['status'] == "Pending" %}
+                        <span class="status-badge-pro order-pending"><i class="fa-solid fa-hourglass-half"></i> Order Pending</span>
+                    {% elif order['status'] == "Packed" %}
+                        <span class="status-badge-pro order-packed"><i class="fa-solid fa-box"></i> Packed</span>
+                    {% elif order['status'] == "Shipped" %}
+                        <span class="status-badge-pro order-shipped"><i class="fa-solid fa-truck-fast"></i> Shipped</span>
+                    {% elif order['status'] == "Delivered" %}
+                        <span class="status-badge-pro order-delivered"><i class="fa-solid fa-circle-check"></i> Delivered</span>
+                    {% elif order['status'] == "Cancelled" %}
+                        <span class="status-badge-pro order-cancelled"><i class="fa-solid fa-ban"></i> Cancelled</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- 5-Step Order Timeline Stepper -->
+            <div class="timeline-tracker-container">
+                <div class="tracker-step completed">
+                    <div class="step-circle"><i class="fa-solid fa-file-invoice"></i></div>
+                    <span class="step-label">Order Placed</span>
+                </div>
+                <div class="tracker-line {% if order['payment_status'] == 'Approved' %}active{% endif %}"></div>
+
+                <div class="tracker-step {% if order['payment_status'] == 'Approved' %}completed{% elif order['payment_status'] == 'Rejected' %}rejected{% endif %}">
+                    <div class="step-circle">
+                        {% if order['payment_status'] == 'Approved' %}
+                        <i class="fa-solid fa-check"></i>
+                        {% elif order['payment_status'] == 'Rejected' %}
+                        <i class="fa-solid fa-xmark"></i>
+                        {% else %}
+                        <i class="fa-solid fa-clock"></i>
+                        {% endif %}
+                    </div>
+                    <span class="step-label">Payment Verification</span>
+                </div>
+                <div class="tracker-line {% if order['status'] in ['Packed', 'Shipped', 'Delivered'] %}active{% endif %}"></div>
+
+                <div class="tracker-step {% if order['status'] in ['Packed', 'Shipped', 'Delivered'] %}completed{% endif %}">
+                    <div class="step-circle"><i class="fa-solid fa-box-open"></i></div>
+                    <span class="step-label">Packed</span>
+                </div>
+                <div class="tracker-line {% if order['status'] in ['Shipped', 'Delivered'] %}active{% endif %}"></div>
+
+                <div class="tracker-step {% if order['status'] in ['Shipped', 'Delivered'] %}completed{% endif %}">
+                    <div class="step-circle"><i class="fa-solid fa-truck-ramp-box"></i></div>
+                    <span class="step-label">Shipped</span>
+                </div>
+                <div class="tracker-line {% if order['status'] == 'Delivered' %}active{% endif %}"></div>
+
+                <div class="tracker-step {% if order['status'] == 'Delivered' %}completed{% endif %}">
+                    <div class="step-circle"><i class="fa-solid fa-house-circle-check"></i></div>
+                    <span class="step-label">Delivered</span>
+                </div>
+            </div>
+
+            <!-- Shipping & Address Bar -->
+            <div class="shipping-info-banner">
+                <div class="info-block">
+                    <i class="fa-solid fa-user-tag text-green"></i>
+                    <div>
+                        <span class="lbl">Recipient:</span>
+                        <strong>{{ order['customer_name'] }} ({{ order['phone'] }})</strong>
+                    </div>
+                </div>
+                <div class="info-block">
+                    <i class="fa-solid fa-location-dot text-red"></i>
+                    <div>
+                        <span class="lbl">Delivery Address:</span>
+                        <strong>{{ order['address'] }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items List Card -->
+            <div class="order-items-pro-wrapper">
+                <h3 class="items-card-title"><i class="fa-solid fa-basket-shopping"></i> Items In Order ({{ order['items']|length }})</h3>
+                {% for item in order['items'] %}
+                <div class="order-item-card-pro">
+                    <img src="{{ url_for('static', filename='images/' + item['product_image']) }}" alt="{{ item['product_name'] }}" class="order-product-thumb">
+                    <div class="order-product-details">
+                        <span class="item-cat-badge">{{ item['category'] or 'Store Product' }}</span>
+                        <a href="/product/{{ item['product_id'] }}" class="product-name-link">{{ item['product_name'] }}</a>
+                        <div class="price-qty-row">
+                            <span class="unit-p">₹{{ item['price'] }}</span>
+                            <span class="qty-badge">Qty: {{ item['quantity'] }}</span>
+                            <span class="item-subtotal">Total: <b>₹{{ item['price'] * item['quantity'] }}</b></span>
+                        </div>
+                    </div>
+
+                    <div class="order-item-actions">
+                        <button type="button" class="btn-review-pro" onclick="toggleForm('review-form-{{ order['id'] }}-{{ item['product_id'] }}')">
+                            <i class="fa-solid fa-star"></i> Rate & Review
+                        </button>
+                        {% if not item['return_info'] and order['status'] == 'Delivered' %}
+                        <button type="button" class="btn-return-pro" onclick="toggleForm('return-form-{{ order['id'] }}-{{ item['product_id'] }}')">
+                            <i class="fa-solid fa-rotate-left"></i> Return / Refund
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Live Return & Refund Progress Box if Return Requested -->
+                {% if item['return_info'] %}
+                <div class="return-progress-card">
+                    <div class="return-header-row">
+                        <div class="ret-title">
+                            <i class="fa-solid fa-rotate-left text-blue"></i>
+                            <strong>Return & Refund Status:</strong>
+                        </div>
+                        
+                        <!-- Return Status Badge -->
+                        {% if item['return_info']['status'] == 'Refund Completed' %}
+                        <span class="badge-status payment-approved"><i class="fa-solid fa-sack-dollar"></i> Refund Completed to Account</span>
+                        {% elif item['return_info']['status'] == 'Approved & Pickup Scheduled' %}
+                        <span class="badge-status order-shipped"><i class="fa-solid fa-truck"></i> Approved & Pickup Scheduled</span>
+                        {% elif item['return_info']['status'] == 'Item Inspected' %}
+                        <span class="badge-status order-packed"><i class="fa-solid fa-magnifying-glass"></i> Returned Item Inspected</span>
+                        {% elif item['return_info']['status'] == 'Rejected' %}
+                        <span class="badge-status payment-rejected"><i class="fa-solid fa-xmark"></i> Return Request Rejected</span>
+                        {% else %}
+                        <span class="badge-status payment-pending"><i class="fa-solid fa-clock"></i> Return Request Under Review</span>
+                        {% endif %}
+                    </div>
+
+                    <p class="ret-reason-text"><i class="fa-solid fa-circle-info"></i> Reason: <b>{{ item['return_info']['reason'] }}</b> (Requested on {{ item['return_info']['created_at'] }})</p>
+
+                    <!-- Return Stepper Timeline -->
+                    <div class="return-stepper-box">
+                        <div class="r-step completed">
+                            <div class="r-circle"><i class="fa-solid fa-file-circle-plus"></i></div>
+                            <span>Requested</span>
+                        </div>
+                        <div class="r-line {% if item['return_info']['status'] in ['Approved & Pickup Scheduled', 'Item Inspected', 'Refund Completed'] %}active{% endif %}"></div>
+
+                        <div class="r-step {% if item['return_info']['status'] in ['Approved & Pickup Scheduled', 'Item Inspected', 'Refund Completed'] %}completed{% elif item['return_info']['status'] == 'Rejected' %}rejected{% endif %}">
+                            <div class="r-circle"><i class="fa-solid fa-truck"></i></div>
+                            <span>Pickup Scheduled</span>
+                        </div>
+                        <div class="r-line {% if item['return_info']['status'] in ['Item Inspected', 'Refund Completed'] %}active{% endif %}"></div>
+
+                        <div class="r-step {% if item['return_info']['status'] in ['Item Inspected', 'Refund Completed'] %}completed{% endif %}">
+                            <div class="r-circle"><i class="fa-solid fa-clipboard-check"></i></div>
+                            <span>Item Inspected</span>
+                        </div>
+                        <div class="r-line {% if item['return_info']['status'] == 'Refund Completed' %}active{% endif %}"></div>
+
+                        <div class="r-step {% if item['return_info']['status'] == 'Refund Completed' %}completed{% endif %}">
+                            <div class="r-circle"><i class="fa-solid fa-sack-dollar"></i></div>
+                            <span>Refund Completed</span>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Review Inline Form Modal -->
+                <div id="review-form-{{ order['id'] }}-{{ item['product_id'] }}" class="inline-form-modal">
+                    <div class="modal-header yellow">
+                        <i class="fa-solid fa-star"></i> Submit Review for {{ item['product_name'] }}
+                    </div>
+                    <form action="/add_review/{{ item['product_id'] }}" method="POST">
+                        <input type="hidden" name="user_name" value="{{ username or order['customer_name'] }}">
+                        <div class="form-group-sm">
+                            <label>Rating:</label>
+                            <select name="rating" required>
+                                <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+                                <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                                <option value="3">⭐⭐⭐ (3 - Good)</option>
+                                <option value="2">⭐⭐ (2 - Fair)</option>
+                                <option value="1">⭐ (1 - Poor)</option>
+                            </select>
+                        </div>
+                        <div class="form-group-sm">
+                            <textarea name="comment" placeholder="Share details of your experience with this item..." required rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="form-submit-btn green"><i class="fa-solid fa-paper-plane"></i> Post Review</button>
+                    </form>
+                </div>
+
+                <!-- Return Inline Form Modal -->
+                <div id="return-form-{{ order['id'] }}-{{ item['product_id'] }}" class="inline-form-modal">
+                    <div class="modal-header blue">
+                        <i class="fa-solid fa-rotate-left"></i> Request Return / Refund for {{ item['product_name'] }}
+                    </div>
+                    <form action="/request_return/{{ item['product_id'] }}" method="POST">
+                        <input type="hidden" name="order_id" value="{{ order['id'] }}">
+                        <div class="form-group-sm">
+                            <input type="text" name="phone" value="{{ order['phone'] }}" placeholder="Your Phone Number" required>
+                        </div>
+                        <div class="form-group-sm">
+                            <select name="reason" required>
+                                <option value="">-- Select Return Reason --</option>
+                                <option value="Damaged or Defective Item">Damaged or Defective Item</option>
+                                <option value="Wrong Item Received">Wrong Item Received</option>
+                                <option value="Quality Issue">Quality Issue</option>
+                                <option value="Changed Mind">Changed Mind</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="form-submit-btn blue"><i class="fa-solid fa-paper-plane"></i> Submit Return Request</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Order Card Summary Footer Bar -->
+            <div class="order-card-footer-bar">
+                <div class="grand-total-display">
+                    Total Order Value: <span class="total-price-green">₹{{ order['grand_total'] }}</span>
+                    <small>({% if order['delivery'] == 0 %}FREE Delivery{% else %}Delivery ₹{{ order['delivery'] }}{% endif %})</small>
+                </div>
+
+                <div class="footer-help-actions">
+                    <a href="https://wa.me/{{ cc_whatsapp|replace(' ', '')|replace('+', '') }}?text=Hello,%20I%20have%20a%20question%20about%20my%20Order%20%23{{ order['id'] }}" target="_blank" class="whatsapp-support-btn">
+                        <i class="fa-brands fa-whatsapp"></i> Order Help Desk
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="no-orders-card">
+            <div class="empty-icon-circle"><i class="fa-solid fa-cart-arrow-down"></i></div>
+            <h2>You Haven't Placed Any Orders Yet</h2>
+            <p>Browse our fresh categories and order authentic products directly online!</p>
+            <a href="/" class="shop-now-btn-lg"><i class="fa-solid fa-bag-shopping"></i> Start Shopping Now</a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleForm(id) {
+    var el = document.getElementById(id);
+    if (el.style.display === "block") {
+        el.style.display = "none";
+    } else {
+        el.style.display = "block";
+    }
+}
+</script>
+
+</body>
+</html>

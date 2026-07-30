@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - TeluguPeopleStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body admin-body">
+
+<nav class="navbar pro-nav admin-nav">
+    <div class="logo">
+        <a href="/dashboard" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore Admin</a>
+    </div>
+    <div class="menu">
+        <a href="/view_orders"><i class="fa-solid fa-cart-flatbed"></i> Orders {% if unseen_orders_count %}<span class="badge-pop">{{ unseen_orders_count }}</span>{% endif %}</a>
+        <a href="/view_returns"><i class="fa-solid fa-rotate-left"></i> Returns {% if unseen_returns_count %}<span class="badge-pop">{{ unseen_returns_count }}</span>{% endif %}</a>
+        <a href="/view_users"><i class="fa-solid fa-users"></i> Registered Users</a>
+        <a href="/"><i class="fa-solid fa-globe"></i> View Website</a>
+        <a href="/admin_logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+</nav>
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>⚙️ Executive Admin Dashboard</h1>
+        <p>Control products, order approvals, UPI QR scanner, return requests, and customer accounts.</p>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="dash-stats-grid">
+        <div class="dash-stat-card card-blue">
+            <div class="stat-icon"><i class="fa-solid fa-box-open"></i></div>
+            <div class="stat-info">
+                <h3>Total Products</h3>
+                <span class="stat-number">{{ total_products }}</span>
+            </div>
+        </div>
+
+        <div class="dash-stat-card card-green">
+            <div class="stat-icon"><i class="fa-solid fa-cart-shopping"></i></div>
+            <div class="stat-info">
+                <h3>Total Orders</h3>
+                <span class="stat-number">{{ total_orders }}</span>
+                {% if unseen_orders_count %}
+                <span class="sub-badge-pop"><i class="fa-solid fa-bell"></i> {{ unseen_orders_count }} New Orders</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="dash-stat-card card-orange" style="background: #fff7ed; border-color: #ffedd5;">
+            <div class="stat-icon" style="color: #ea580c; background: #ffedd5;"><i class="fa-solid fa-rotate-left"></i></div>
+            <div class="stat-info">
+                <h3>Total Returns</h3>
+                <span class="stat-number" style="color: #c2410c;">{{ total_returns }}</span>
+                {% if unseen_returns_count %}
+                <span class="sub-badge-pop" style="background:#fee2e2; color:#dc2626;"><i class="fa-solid fa-bell"></i> {{ unseen_returns_count }} New Returns</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="dash-stat-card card-purple">
+            <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-info">
+                <h3>Registered Users</h3>
+                <span class="stat-number">{{ total_users }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modules & Management Buttons Grid -->
+    <h2 class="admin-section-title"><i class="fa-solid fa-grip"></i> Store Management Modules</h2>
+    <div class="dash-modules-grid">
+        <a href="/view_orders" class="module-card highlight-green">
+            <div class="module-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+            <div class="module-info">
+                <h3>
+                    Orders & Payment Approvals
+                    {% if unseen_orders_count %}<span class="badge-pop-card">{{ unseen_orders_count }} NEW</span>{% endif %}
+                </h3>
+                <p>View incoming customer orders, verify UPI screenshots, approve payments, and update order statuses.</p>
+            </div>
+            <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/view_returns" class="module-card highlight-orange">
+            <div class="module-icon"><i class="fa-solid fa-rotate-left"></i></div>
+            <div class="module-info">
+                <h3>
+                    Return & Refund Requests
+                    {% if unseen_returns_count %}<span class="badge-pop-card red">{{ unseen_returns_count }} NEW</span>{% endif %}
+                </h3>
+                <p>Review customer product return requests, schedule pickups, inspect items, and complete refunds.</p>
+            </div>
+            <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/view_users" class="module-card highlight-blue">
+            <div class="module-icon"><i class="fa-solid fa-users-gear"></i></div>
+            <div class="module-info">
+                <h3>Registered Customer Accounts</h3>
+                <p>View all registered customer details, email addresses, phone numbers, and total order counts.</p>
+            </div>
+            <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/manage_payment_settings" class="module-card highlight-purple">
+            <div class="module-icon"><i class="fa-solid fa-qrcode"></i></div>
+            <div class="module-info">
+                <h3>UPI QR & Payment Settings</h3>
+                <p>Change UPI ID, payee account name, and upload/replace the QR Scanner image shown at checkout.</p>
+            </div>
+            <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/manage_categories" class="module-card highlight-orange">
+            <div class="module-icon"><i class="fa-solid fa-tags"></i></div>
+            <div class="module-info">
+                <h3>Categories & Min-Order Amounts</h3>
+                <p>Manage product categories and set minimum order thresholds per category for customer orders.</p>
+            </div>
+            <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/manage_customercare" class="module-card highlight-teal">
+            <div class="module-icon"><i class="fa-solid fa-headset"></i></div>
+            <div class="module-info">
+                <h3>Customer Care Details</h3>
+                <p>Edit support phone numbers, WhatsApp, support email, timings, and store address.</p>
+            </div>
+            <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/manage_products" class="module-card">
+            <div class="module-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+            <div class="module-info">
+                <h3>Manage Products</h3>
+                <p>View, edit pricing, update images, and delete store products.</p>
+            </div>
+            <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/add_product" class="module-card">
+            <div class="module-icon"><i class="fa-solid fa-circle-plus"></i></div>
+            <div class="module-info">
+                <h3>Add New Product</h3>
+                <p>Add new products to store categories with pricing, 4 photos, and descriptions.</p>
+            </div>
+            <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/manage_banners" class="module-card">
+            <div class="module-icon"><i class="fa-solid fa-images"></i></div>
+            <div class="module-info">
+                <h3>Homepage Banners</h3>
+                <p>Upload and manage homepage promotional slider images.</p>
+            </div>
+            <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/manage_deals" class="module-card">
+            <div class="module-icon"><i class="fa-solid fa-bolt"></i></div>
+            <div class="module-info">
+                <h3>Today's Deals</h3>
+                <p>Manage discount banners and flash offer tickers.</p>
+            </div>
+            <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+
+        <a href="/view_messages" class="module-card">
+            <div class="module-icon"><i class="fa-solid fa-comments"></i></div>
+            <div class="module-info">
+                <h3>Customer Messages</h3>
+                <p>Read messages sent by customers from the contact form.</p>
+            </div>
+            <span class="module-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+        </a>
+    </div>
+</div>
+
+</body>
+</html>

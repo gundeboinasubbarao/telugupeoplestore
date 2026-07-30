@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Product #{{ product['id'] }} - Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body admin-body">
+
+<nav class="navbar pro-nav admin-nav">
+    <div class="logo">
+        <a href="/dashboard" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore Admin</a>
+    </div>
+    <div class="menu">
+        <a href="/dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="/manage_products"><i class="fa-solid fa-boxes-stacked"></i> Products</a>
+        <a href="/"><i class="fa-solid fa-globe"></i> Website</a>
+        <a href="/admin_logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+</nav>
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>✏️ Edit Product Details</h1>
+        <p>Update product name, price, category, rich description, and manage all 4 gallery photos.</p>
+    </div>
+
+    <div class="admin-card-box">
+        <form method="POST" action="/edit_product/{{ product['id'] }}" enctype="multipart/form-data" class="admin-form">
+            <div class="form-group">
+                <label for="name"><i class="fa-solid fa-tag"></i> Product Name <span class="req">*</span></label>
+                <input type="text" id="name" name="name" value="{{ product['name'] }}" required>
+            </div>
+
+            <div class="form-row-3" style="display:flex; gap:15px; flex-wrap:wrap;">
+                <div class="form-group" style="flex:1; min-width:180px;">
+                    <label for="original_price"><i class="fa-solid fa-tag"></i> Before Price (MRP ₹)</label>
+                    <input type="number" id="original_price" name="original_price" value="{{ product['original_price'] or (product['price'] + 50) }}" placeholder="e.g. 300 (MRP Price)">
+                </div>
+
+                <div class="form-group" style="flex:1; min-width:180px;">
+                    <label for="price"><i class="fa-solid fa-indian-rupee-sign"></i> Present Offer Price (₹) <span class="req">*</span></label>
+                    <input type="number" id="price" name="price" value="{{ product['price'] }}" required min="1">
+                </div>
+
+                <div class="form-group" style="flex:1; min-width:180px;">
+                    <label for="delivery_charge"><i class="fa-solid fa-truck"></i> Delivery Charge (₹)</label>
+                    <input type="number" id="delivery_charge" name="delivery_charge" value="{{ product['delivery_charge'] or 0 }}" placeholder="0 for Free Delivery" min="0">
+                </div>
+            </div>
+
+            <div class="form-group" style="background:#fff7ed; padding:14px; border-radius:12px; border:1px solid #ffedd5; margin-bottom:15px;">
+                <label style="cursor:pointer; display:flex; align-items:center; gap:10px; font-weight:800; color:#ea580c; font-size:14px;">
+                    <input type="checkbox" name="is_offer" value="1" {% if product['is_offer'] %}checked{% endif %} style="width:20px; height:20px; accent-color:#ea580c;">
+                    🔥 Highlight Product as Special Offer Deal (Display on Offers Page)
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label for="category"><i class="fa-solid fa-layer-group"></i> Store Category <span class="req">*</span></label>
+                <select name="category" id="category" class="admin-select" required>
+                    <option value="">-- Select Category --</option>
+                    {% if categories %}
+                        {% for cat in categories %}
+                            <option value="{{ cat['name'] }}" {% if product['category'] == cat['name'] %}selected{% endif %}>
+                                {{ cat['icon'] }} {{ cat['name'] }}
+                            </option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description"><i class="fa-solid fa-align-left"></i> Product Description <span class="req">*</span></label>
+                <textarea id="description" name="description" rows="5" placeholder="Enter product description, ingredients, taste notes..." required>{{ product['description'] or '' }}</textarea>
+            </div>
+
+            <!-- Manage 4 Photos -->
+            <div class="form-group">
+                <label><i class="fa-solid fa-images"></i> Manage Product Photos (4 Photo Slots)</label>
+                <div class="edit-photos-grid">
+                    <!-- Photo 1 -->
+                    <div class="photo-edit-card">
+                        <span class="photo-title">Photo 1 (Primary Main Image)</span>
+                        <div class="photo-thumb-wrap">
+                            {% if product['image'] %}
+                            <img src="{{ url_for('static', filename='images/' + product['image']) }}" alt="Photo 1" class="edit-thumb-img">
+                            {% else %}
+                            <span class="no-img-text">No photo uploaded</span>
+                            {% endif %}
+                        </div>
+                        <input type="file" name="image" accept="image/*">
+                    </div>
+
+                    <!-- Photo 2 -->
+                    <div class="photo-edit-card">
+                        <span class="photo-title">Photo 2</span>
+                        <div class="photo-thumb-wrap">
+                            {% if product['image2'] %}
+                            <img src="{{ url_for('static', filename='images/' + product['image2']) }}" alt="Photo 2" class="edit-thumb-img">
+                            {% else %}
+                            <span class="no-img-text">No photo uploaded</span>
+                            {% endif %}
+                        </div>
+                        <input type="file" name="image2" accept="image/*">
+                    </div>
+
+                    <!-- Photo 3 -->
+                    <div class="photo-edit-card">
+                        <span class="photo-title">Photo 3</span>
+                        <div class="photo-thumb-wrap">
+                            {% if product['image3'] %}
+                            <img src="{{ url_for('static', filename='images/' + product['image3']) }}" alt="Photo 3" class="edit-thumb-img">
+                            {% else %}
+                            <span class="no-img-text">No photo uploaded</span>
+                            {% endif %}
+                        </div>
+                        <input type="file" name="image3" accept="image/*">
+                    </div>
+
+                    <!-- Photo 4 -->
+                    <div class="photo-edit-card">
+                        <span class="photo-title">Photo 4</span>
+                        <div class="photo-thumb-wrap">
+                            {% if product['image4'] %}
+                            <img src="{{ url_for('static', filename='images/' + product['image4']) }}" alt="Photo 4" class="edit-thumb-img">
+                            {% else %}
+                            <span class="no-img-text">No photo uploaded</span>
+                            {% endif %}
+                        </div>
+                        <input type="file" name="image4" accept="image/*">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions-row">
+                <button type="submit" class="admin-btn primary">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Product Changes
+                </button>
+                <a href="/manage_products" class="admin-btn secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Special Offers & Mega Deals - TeluguPeopleStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body">
+
+<nav class="navbar pro-nav">
+    <div class="logo">
+        <a href="/" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore</a>
+    </div>
+    <div class="menu">
+        <a href="/"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="/categories"><i class="fa-solid fa-layer-group"></i> Categories</a>
+        <a href="/offers" class="active"><i class="fa-solid fa-fire text-orange"></i> Special Offers</a>
+        <a href="/cart"><i class="fa-solid fa-cart-shopping"></i> Cart ({{ cart_count }})</a>
+        <a href="/my_orders"><i class="fa-solid fa-box"></i> My Orders</a>
+        {% if username %}
+            <a href="/account"><i class="fa-solid fa-user"></i> {{ username }}</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        {% else %}
+            <a href="/login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="offers-page-wrapper">
+    <!-- Executive Flash Deals Hero Banner -->
+    <div class="offers-hero-banner-pro">
+        <div class="offers-hero-text">
+            <span class="deal-tag-pill"><i class="fa-solid fa-bolt"></i> LIMITED TIME STORE DISCOUNTS</span>
+            <h1>🔥 Mega Savings & Today's Special Offers</h1>
+            <p>Direct price drops on authentic items. Direct savings on quality products guaranteed.</p>
+        </div>
+
+        <div class="countdown-timer-box">
+            <span class="timer-lbl"><i class="fa-solid fa-stopwatch"></i> Today's Deals Expire In:</span>
+            <div class="timer-digits">
+                <div class="digit-unit"><span id="hours">06</span><small>Hours</small></div>
+                <span class="sep">:</span>
+                <div class="digit-unit"><span id="minutes">42</span><small>Mins</small></div>
+                <span class="sep">:</span>
+                <div class="digit-unit"><span id="seconds">18</span><small>Secs</small></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trust Feature Bar -->
+    <div class="offer-trust-bar">
+        <div class="trust-item"><i class="fa-solid fa-shield-check text-green"></i> 100% Genuine Quality Sourced</div>
+        <div class="trust-item"><i class="fa-solid fa-truck-fast text-blue"></i> Fast Dispatch (2-4 Days)</div>
+        <div class="trust-item"><i class="fa-solid fa-hand-holding-dollar text-orange"></i> Guaranteed Price Reductions</div>
+    </div>
+
+    {% if products %}
+    <div class="offers-products-grid">
+        {% for p in products %}
+        <div class="offer-product-card">
+            {% set orig = p['original_price'] or (p['price'] + 50) %}
+            {% set savings = orig - p['price'] %}
+            {% set pct = ((savings / orig) * 100) | round | int %}
+
+            <!-- Discount Ribbon Badge -->
+            <div class="discount-ribbon">
+                <span>{{ pct }}% OFF</span>
+                <small>SAVE ₹{{ savings }}</small>
+            </div>
+
+            <div class="img-container">
+                <a href="/product/{{ p['id'] }}">
+                    <img src="{{ url_for('static', filename='images/' + p['image']) }}" alt="{{ p['name'] }}" class="offer-product-img">
+                </a>
+            </div>
+
+            <div class="offer-card-details">
+                <span class="cat-pill"><i class="fa-solid fa-tag"></i> {{ p['category'] or 'Special Deal' }}</span>
+                <a href="/product/{{ p['id'] }}" class="product-title-link">{{ p['name'] }}</a>
+
+                <div class="pricing-container">
+                    <span class="current-price">₹{{ p['price'] }}</span>
+                    {% if orig > p['price'] %}
+                    <span class="mrp-price">₹{{ orig }}</span>
+                    {% endif %}
+                    <span class="savings-tag"><i class="fa-solid fa-arrow-down"></i> Save ₹{{ savings }}</span>
+                </div>
+
+                <p class="delivery-note"><i class="fa-solid fa-truck-ramp-box text-green"></i> In Stock & Ready to Ship</p>
+
+                <div class="offer-card-buttons">
+                    <a href="/add_to_cart/{{ p['id'] }}" class="btn-cart-pro"><i class="fa-solid fa-cart-plus"></i> Add To Cart</a>
+                    <a href="/buy_now/{{ p['id'] }}" class="btn-buy-pro"><i class="fa-solid fa-bolt"></i> Buy Now</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="no-orders-card text-center p-60">
+        <div class="empty-icon-circle"><i class="fa-solid fa-tags"></i></div>
+        <h2>No Active Product Offers Currently</h2>
+        <p>Check back soon for upcoming discount drops and flash deals!</p>
+        <a href="/" class="shop-now-btn-lg"><i class="fa-solid fa-store"></i> Browse All Store Products</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// Live Countdown Timer logic
+function startCountdown() {
+    var hoursEl = document.getElementById("hours");
+    var minsEl = document.getElementById("minutes");
+    var secsEl = document.getElementById("seconds");
+
+    var h = 6, m = 42, s = 18;
+
+    setInterval(function() {
+        s--;
+        if (s < 0) {
+            s = 59;
+            m--;
+            if (m < 0) {
+                m = 59;
+                h--;
+                if (h < 0) {
+                    h = 12;
+                }
+            }
+        }
+        if (hoursEl) hoursEl.innerText = h < 10 ? '0' + h : h;
+        if (minsEl) minsEl.innerText = m < 10 ? '0' + m : m;
+        if (secsEl) secsEl.innerText = s < 10 ? '0' + s : s;
+    }, 1000);
+}
+startCountdown();
+</script>
+
+<footer class="pro-footer-elevation">
+    <div class="footer-top-grid">
+        <div class="footer-brand-col">
+            <div class="footer-logo">🛒 TeluguPeopleStore</div>
+            <p class="brand-sub">Your trusted online destination for authentic regional products, fresh pickles, sweets, and everyday essentials delivered directly to your home.</p>
+            <div class="footer-social-links">
+                <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+
+        <div class="footer-links-col">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="/"><i class="fa-solid fa-chevron-right"></i> Home</a></li>
+                <li><a href="/categories"><i class="fa-solid fa-chevron-right"></i> Categories</a></li>
+                <li><a href="/offers"><i class="fa-solid fa-chevron-right"></i> Special Offers</a></li>
+                <li><a href="/cart"><i class="fa-solid fa-chevron-right"></i> Shopping Cart</a></li>
+                <li><a href="/my_orders"><i class="fa-solid fa-chevron-right"></i> My Orders</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-contact-col">
+            <h3>Customer Support</h3>
+            <p><i class="fa-solid fa-phone text-green"></i> <b>{{ cc_phone }}</b></p>
+            <p><i class="fa-brands fa-whatsapp text-green"></i> <b>{{ cc_whatsapp }}</b></p>
+            <p><i class="fa-solid fa-envelope text-blue"></i> {{ cc_email }}</p>
+            <p><i class="fa-solid fa-location-dot text-red"></i> {{ cc_address }}</p>
+        </div>
+
+        <div class="footer-designer-col">
+            <div class="designer-card-elevation">
+                <div class="sparkle-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <span class="des-label">Website Designed & Developed By</span>
+                <h2 class="designer-name">Kowshik</h2>
+                <div class="rk-uni-badge">
+                    <i class="fa-solid fa-graduation-cap"></i> RK University
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+        <div class="copy-text">© 2026 <b>TeluguPeopleStore</b>. All Rights Reserved.</div>
+        <div class="footer-credit-pill">
+            Crafted with <i class="fa-solid fa-heart text-red"></i> by <b>Kowshik (RK University)</b>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

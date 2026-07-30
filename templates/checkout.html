@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout & UPI Payment - TeluguPeopleStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body">
+
+<nav class="navbar pro-nav">
+    <div class="logo">
+        <a href="/" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore</a>
+    </div>
+    <div class="menu">
+        <a href="/cart"><i class="fa-solid fa-cart-shopping"></i> Cart</a>
+        <a href="/my_orders"><i class="fa-solid fa-box"></i> My Orders</a>
+    </div>
+</nav>
+
+<div class="checkout-wrapper">
+    <div class="checkout-header">
+        <h1>🛍️ Order Checkout & Payment</h1>
+        <p>Complete your delivery address and scan the UPI QR code to complete payment</p>
+    {% if error %}
+    <div class="product-alert" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; margin-bottom: 25px; font-weight: bold;">
+        <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="/checkout" enctype="multipart/form-data" class="checkout-form-grid">
+        <!-- Left Side: Address & Delivery Info -->
+        <div class="checkout-card address-card">
+            <h2><i class="fa-solid fa-location-dot"></i> Step 1: Shipping Details</h2>
+            
+            <div class="form-group">
+                <label for="name">Full Name <span class="req">*</span></label>
+                <div class="input-icon-wrap">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="text" id="name" name="name" value="{{ session.get('user_name', '') }}" placeholder="Enter full name" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number <span class="req">*</span></label>
+                <div class="input-icon-wrap">
+                    <i class="fa-solid fa-phone"></i>
+                    <input type="tel" id="phone" name="phone" placeholder="10-digit mobile number" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Delivery Address <span class="req">*</span></label>
+                <div class="input-icon-wrap">
+                    <i class="fa-solid fa-house-chimney"></i>
+                    <textarea id="address" name="address" rows="4" placeholder="House/Flat No, Street, Landmark, Village/City, Pincode" required></textarea>
+                </div>
+            </div>
+
+            <div class="order-items-summary-box">
+                <h3>Order Items Breakdown ({{ cart_items|length }})</h3>
+                {% for item in cart_items %}
+                <div class="checkout-item-row">
+                    <span>{{ item['name'] }} × {{ item['quantity'] }}</span>
+                    <span>₹{{ item['price'] * item['quantity'] }}</span>
+                </div>
+                {% endfor %}
+                <hr>
+                <div class="checkout-item-row">
+                    <span>Subtotal</span>
+                    <span>₹{{ subtotal }}</span>
+                </div>
+                <div class="checkout-item-row">
+                    <span>Delivery Charges</span>
+                    <span>{% if delivery == 0 %}FREE{% else %}₹{{ delivery }}{% endif %}</span>
+                </div>
+                <div class="checkout-item-row total font-bold">
+                    <span>Total Amount Payable</span>
+                    <span class="highlight-price">₹{{ grand_total }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: UPI Payment & Proof Submission -->
+        <div class="checkout-card payment-card">
+            <h2><i class="fa-solid fa-qrcode"></i> Step 2: UPI Scanner Payment</h2>
+            
+            <div class="upi-box">
+                <div class="upi-qr-container">
+                    <img src="{{ url_for('static', filename='images/' + upi_qr_image) }}" alt="UPI QR Code" class="upi-qr-img">
+                    <div class="upi-apps-icons">
+                        <span><i class="fa-brands fa-google-pay"></i> GPay</span>
+                        <span><i class="fa-solid fa-mobile-screen"></i> PhonePe</span>
+                        <span><i class="fa-solid fa-wallet"></i> Paytm</span>
+                        <span><i class="fa-solid fa-building-columns"></i> BHIM</span>
+                    </div>
+                </div>
+
+                <div class="upi-details-list">
+                    <div class="upi-detail-item">
+                        <span class="label">Payee Name:</span>
+                        <strong class="val">{{ upi_name }}</strong>
+                    </div>
+                    <div class="upi-detail-item">
+                        <span class="label">UPI ID:</span>
+                        <div class="upi-id-copy">
+                            <strong class="val" id="upiIdText">{{ upi_id }}</strong>
+                            <button type="button" class="copy-btn" onclick="copyUPI()"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+                    </div>
+                    <div class="upi-detail-item total-item">
+                        <span class="label">Exact Amount to Pay:</span>
+                        <strong class="val amount">₹{{ grand_total }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="payment-instructions">
+                <h4><i class="fa-solid fa-circle-check"></i> Payment Steps:</h4>
+                <ol>
+                    <li>Scan the QR code above or pay to UPI ID <b>{{ upi_id }}</b></li>
+                    <li>Enter exact amount: <b>₹{{ grand_total }}</b></li>
+                    <li>Complete transaction in your UPI app & note down <b>UPI Ref No / UTR / Txn ID</b></li>
+                    <li>Fill transaction details below and click <b>Confirm Order & Pay</b></li>
+                </ol>
+            </div>
+
+            <div class="form-group">
+                <label for="transaction_id">UPI Transaction ID / UTR Number <span class="req">*</span></label>
+                <div class="input-icon-wrap">
+                    <i class="fa-solid fa-receipt"></i>
+                    <input type="text" id="transaction_id" name="transaction_id" placeholder="e.g. 321456987012 or UTR No" required>
+                </div>
+                <small class="help-text">Found in your GPay / PhonePe / Paytm transaction receipt</small>
+            </div>
+
+            <div class="form-group">
+                <label for="payment_proof">Upload Payment Screenshot Proof <span class="req">*</span></label>
+                <div class="file-upload-wrap">
+                    <input type="file" id="payment_proof" name="payment_proof" accept="image/*" required>
+                </div>
+                <small class="help-text">Attach UPI payment screenshot for instant Admin verification</small>
+            </div>
+
+            <button type="submit" class="place-order-btn">
+                <i class="fa-solid fa-shield-heart"></i> Confirm Order & Submit Payment
+            </button>
+
+            <div class="support-notice-box">
+                <i class="fa-solid fa-headset"></i> Payment Help Desk: Call/WhatsApp <b>{{ cc_phone }}</b>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+function copyUPI() {
+    var upiText = document.getElementById("upiIdText").innerText;
+    navigator.clipboard.writeText(upiText);
+    alert("UPI ID copied to clipboard: " + upiText);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Scanner & Payment Settings - Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body admin-body">
+
+<nav class="navbar pro-nav admin-nav">
+    <div class="logo">
+        <a href="/dashboard" style="color:white; text-decoration:none;">⚙️ TeluguPeopleStore Admin</a>
+    </div>
+    <div class="menu">
+        <a href="/dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="/manage_products"><i class="fa-solid fa-boxes-stacked"></i> Products</a>
+        <a href="/view_orders"><i class="fa-solid fa-cart-flatbed"></i> Orders & Payments</a>
+        <a href="/"><i class="fa-solid fa-globe"></i> Website</a>
+        <a href="/admin_logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+</nav>
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>📱 UPI Scanner & Payment Settings</h1>
+        <p>Update store UPI ID, Payee Name, and upload your official UPI QR Scanner image for customer checkouts.</p>
+    </div>
+
+    {% if success %}
+    <div class="admin-alert success">
+        <i class="fa-solid fa-circle-check"></i> Payment settings & QR Scanner updated successfully!
+    </div>
+    {% endif %}
+
+    <div class="admin-card-box">
+        <form method="POST" action="/manage_payment_settings" enctype="multipart/form-data" class="admin-form">
+            <div class="form-group">
+                <label for="upi_id"><i class="fa-solid fa-qrcode"></i> Store UPI ID</label>
+                <input type="text" id="upi_id" name="upi_id" value="{{ settings.get('upi_id', 'telugupeoplestore@upi') }}" placeholder="e.g. 9876543210@ybl or store@upi" required>
+            </div>
+
+            <div class="form-group">
+                <label for="upi_name"><i class="fa-solid fa-user-check"></i> Payee Account Name</label>
+                <input type="text" id="upi_name" name="upi_name" value="{{ settings.get('upi_name', 'Telugu People Store') }}" placeholder="e.g. Telugu People Store Pvt Ltd" required>
+            </div>
+
+            <div class="form-group">
+                <label for="upi_qr_image"><i class="fa-solid fa-image"></i> Upload / Replace UPI QR Code Image</label>
+                <input type="file" id="upi_qr_image" name="upi_qr_image" accept="image/*">
+                <small class="help-text">Upload your GPay / PhonePe / Paytm store QR scanner image (PNG, JPG, WEBP)</small>
+            </div>
+
+            {% if settings.get('upi_qr_image') %}
+            <div class="current-qr-preview">
+                <label>Current Active QR Scanner Image:</label>
+                <div class="preview-img-wrap">
+                    <img src="{{ url_for('static', filename='images/' + settings.get('upi_qr_image')) }}" alt="Active QR Scanner" class="qr-preview-img">
+                </div>
+            </div>
+            {% endif %}
+
+            <button type="submit" class="admin-btn primary">
+                <i class="fa-solid fa-floppy-disk"></i> Update Payment Settings
+            </button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Placed Successfully - TeluguPeopleStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body">
+
+<div class="success-card-wrapper">
+    <div class="success-card">
+        <div class="success-icon-badge">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+
+        <h1>Order Submitted Successfully!</h1>
+        <p class="sub-text">Thank you for shopping with <b>TeluguPeopleStore</b>.</p>
+
+        <div class="order-details-box">
+            {% if order_id %}
+            <div class="detail-row">
+                <span>Order ID:</span>
+                <strong>#{{ order_id }}</strong>
+            </div>
+            {% endif %}
+            {% if grand_total %}
+            <div class="detail-row">
+                <span>Total Amount:</span>
+                <strong>₹{{ grand_total }}</strong>
+            </div>
+            {% endif %}
+            {% if transaction_id %}
+            <div class="detail-row">
+                <span>Transaction Ref:</span>
+                <strong>{{ transaction_id }}</strong>
+            </div>
+            {% endif %}
+            <div class="detail-row">
+                <span>Payment Status:</span>
+                <span class="status-badge-pending"><i class="fa-solid fa-clock"></i> Pending Verification by Admin</span>
+            </div>
+        </div>
+
+        <div class="status-info-note">
+            <i class="fa-solid fa-bell"></i> <strong>What happens next?</strong>
+            <p>Our Admin team is verifying your payment. Once approved, your order status will update automatically and packing will begin! You can track live updates in <b>My Orders</b>.</p>
+        </div>
+
+        <div class="success-actions">
+            <a href="/my_orders" class="primary-btn"><i class="fa-solid fa-box"></i> View & Track Order Status</a>
+            <a href="/" class="secondary-btn"><i class="fa-solid fa-store"></i> Continue Shopping</a>
+        </div>
+
+        <div class="support-footer">
+            Need help? Contact Customer Care: <b>{{ cc_phone }}</b> | Email: <b>{{ cc_email }}</b>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

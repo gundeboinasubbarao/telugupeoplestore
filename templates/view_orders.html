@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Orders & Payment Verification - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body admin-body">
+
+<nav class="navbar pro-nav admin-nav">
+    <div class="logo">
+        <a href="/dashboard" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore Admin</a>
+    </div>
+    <div class="menu">
+        <a href="/dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="/view_orders" class="active"><i class="fa-solid fa-cart-flatbed"></i> Orders {% if unseen_orders_count %}<span class="badge-pop">{{ unseen_orders_count }}</span>{% endif %}</a>
+        <a href="/view_returns"><i class="fa-solid fa-rotate-left"></i> Returns {% if unseen_returns_count %}<span class="badge-pop">{{ unseen_returns_count }}</span>{% endif %}</a>
+        <a href="/view_users"><i class="fa-solid fa-users"></i> Users</a>
+        <a href="/"><i class="fa-solid fa-globe"></i> Website</a>
+        <a href="/admin_logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+</nav>
+
+<div class="admin-container wide">
+    <div class="admin-header">
+        <h1>📦 Customer Orders & Payment Approvals</h1>
+        <p>Review customer orders, inspect UPI transaction IDs and screenshot proofs, approve/reject payments, and update order statuses.</p>
+    </div>
+
+    {% if orders %}
+    <div class="orders-table-wrapper">
+        <table class="pro-admin-orders-table">
+            <thead>
+                <tr>
+                    <th>Order & Date</th>
+                    <th>Customer Details</th>
+                    <th>Ordered Items</th>
+                    <th>Amount</th>
+                    <th>UPI Payment & Proof</th>
+                    <th>Payment Status</th>
+                    <th>Delivery Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>
+                        <strong class="order-id-badge">#{{ order['id'] }}</strong>
+                    </td>
+                    <td>
+                        <div class="customer-info-box">
+                            <strong><i class="fa-solid fa-user"></i> {{ order['customer_name'] }}</strong>
+                            <span><i class="fa-solid fa-phone"></i> {{ order['phone'] }}</span>
+                            <small class="address-text"><i class="fa-solid fa-location-dot"></i> {{ order['address'] }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="ordered-items-list">
+                            {% for item in order['items'] %}
+                            <div class="item-mini-row">
+                                <img src="{{ url_for('static', filename='images/' + item['product_image']) }}" class="mini-item-img" alt="">
+                                <span><b>{{ item['product_name'] }}</b> × {{ item['quantity'] }}</span>
+                                <span>₹{{ item['price'] * item['quantity'] }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="order-total-badge">
+                            ₹{{ order['grand_total'] }}
+                            <small>({% if order['delivery'] == 0 %}Free Delivery{% else %}Delivery ₹{{ order['delivery'] }}{% endif %})</small>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="payment-proof-cell">
+                            <span class="pay-method"><i class="fa-solid fa-mobile-screen-button"></i> {{ order['payment_method'] or 'UPI' }}</span>
+                            {% if order['transaction_id'] %}
+                            <div class="txn-badge" title="UPI Transaction ID">
+                                <i class="fa-solid fa-receipt"></i> Txn: <b>{{ order['transaction_id'] }}</b>
+                            </div>
+                            {% else %}
+                            <span class="no-txn"><i class="fa-solid fa-triangle-exclamation"></i> No Txn ID</span>
+                            {% endif %}
+
+                            {% if order['payment_proof'] %}
+                            <a href="{{ url_for('static', filename='images/' + order['payment_proof']) }}" target="_blank" class="proof-img-link">
+                                <img src="{{ url_for('static', filename='images/' + order['payment_proof']) }}" class="proof-thumb" alt="Proof">
+                                <span><i class="fa-solid fa-eye"></i> View Proof Screenshot</span>
+                            </a>
+                            {% else %}
+                            <small class="text-muted">No screenshot attached</small>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        <div class="payment-approval-actions">
+                            {% if order['payment_status'] == 'Approved' %}
+                            <span class="status-pill approved"><i class="fa-solid fa-circle-check"></i> Payment Approved</span>
+                            {% elif order['payment_status'] == 'Rejected' %}
+                            <span class="status-pill rejected"><i class="fa-solid fa-circle-xmark"></i> Payment Rejected</span>
+                            {% else %}
+                            <span class="status-pill pending"><i class="fa-solid fa-clock"></i> Verification Pending</span>
+                            {% endif %}
+
+                            <div class="verify-btn-group">
+                                <form action="/verify_payment/{{ order['id'] }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="payment_status" value="Approved">
+                                    <input type="hidden" name="order_status" value="Packed">
+                                    <button type="submit" class="approve-btn" title="Approve Payment & set Order status to Packed">
+                                        <i class="fa-solid fa-check"></i> Approve
+                                    </button>
+                                </form>
+
+                                <form action="/verify_payment/{{ order['id'] }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="payment_status" value="Rejected">
+                                    <input type="hidden" name="order_status" value="Cancelled">
+                                    <button type="submit" class="reject-btn" onclick="return confirm('Are you sure you want to reject this payment?');" title="Reject Payment & Cancel order">
+                                        <i class="fa-solid fa-xmark"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="order-status-update-cell">
+                            <form action="/update_order_status/{{ order['id'] }}" method="POST" class="status-form">
+                                <select name="status" class="status-select">
+                                    <option value="Pending" {% if order['status']=='Pending' %}selected{% endif %}>🟡 Pending</option>
+                                    <option value="Packed" {% if order['status']=='Packed' %}selected{% endif %}>📦 Packed</option>
+                                    <option value="Shipped" {% if order['status']=='Shipped' %}selected{% endif %}>🚚 Shipped</option>
+                                    <option value="Delivered" {% if order['status']=='Delivered' %}selected{% endif %}>✅ Delivered</option>
+                                    <option value="Cancelled" {% if order['status']=='Cancelled' %}selected{% endif %}>❌ Cancelled</option>
+                                </select>
+                                <button type="submit" class="update-status-btn">Update</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="admin-card-box text-center p-50">
+        <i class="fa-solid fa-inbox" style="font-size: 48px; color: #ccc; margin-bottom: 15px;"></i>
+        <h2>No Customer Orders Received Yet</h2>
+        <p>Orders submitted by customers will appear here for payment approval and processing.</p>
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>

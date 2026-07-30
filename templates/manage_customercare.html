@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Care Settings - Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body admin-body">
+
+<nav class="navbar pro-nav admin-nav">
+    <div class="logo">
+        <a href="/dashboard" style="color:white; text-decoration:none;">⚙️ TeluguPeopleStore Admin</a>
+    </div>
+    <div class="menu">
+        <a href="/dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="/manage_products"><i class="fa-solid fa-boxes-stacked"></i> Products</a>
+        <a href="/view_orders"><i class="fa-solid fa-cart-flatbed"></i> Orders & Payments</a>
+        <a href="/"><i class="fa-solid fa-globe"></i> Website</a>
+        <a href="/admin_logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+</nav>
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>📞 Customer Care Details Management</h1>
+        <p>Update phone numbers, WhatsApp contact, support email, timings, and store address displayed across the website.</p>
+    </div>
+
+    {% if success %}
+    <div class="admin-alert success">
+        <i class="fa-solid fa-circle-check"></i> Customer Care details updated successfully!
+    </div>
+    {% endif %}
+
+    <div class="admin-card-box">
+        <form method="POST" action="/manage_customercare" class="admin-form">
+            <div class="form-group">
+                <label for="customercare_phone"><i class="fa-solid fa-phone"></i> Customer Care Phone Number</label>
+                <input type="text" id="customercare_phone" name="customercare_phone" value="{{ settings.get('customercare_phone', '') }}" placeholder="e.g. +91 98765 43210" required>
+            </div>
+
+            <div class="form-group">
+                <label for="customercare_whatsapp"><i class="fa-brands fa-whatsapp"></i> WhatsApp Support Number</label>
+                <input type="text" id="customercare_whatsapp" name="customercare_whatsapp" value="{{ settings.get('customercare_whatsapp', '') }}" placeholder="e.g. +91 98765 43210" required>
+            </div>
+
+            <div class="form-group">
+                <label for="customercare_email"><i class="fa-solid fa-envelope"></i> Support Email Address</label>
+                <input type="email" id="customercare_email" name="customercare_email" value="{{ settings.get('customercare_email', '') }}" placeholder="e.g. support@telugupeoplestore.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="customercare_timing"><i class="fa-solid fa-clock"></i> Support Working Hours / Timing</label>
+                <input type="text" id="customercare_timing" name="customercare_timing" value="{{ settings.get('customercare_timing', '') }}" placeholder="e.g. 9:00 AM - 9:00 PM (Mon-Sat)" required>
+            </div>
+
+            <div class="form-group">
+                <label for="customercare_address"><i class="fa-solid fa-location-dot"></i> Store Contact Address</label>
+                <textarea id="customercare_address" name="customercare_address" rows="3" placeholder="Enter physical store / office address" required>{{ settings.get('customercare_address', '') }}</textarea>
+            </div>
+
+            <button type="submit" class="admin-btn primary">
+                <i class="fa-solid fa-floppy-disk"></i> Save Customer Care Details
+            </button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

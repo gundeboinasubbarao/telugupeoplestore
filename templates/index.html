@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>TeluguPeopleStore - Premium Online Superstore</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        /* Top announcement banner bar */
+        .announcement-bar {
+            background: #086628;
+            color: #ffffff;
+            text-align: center;
+            padding: 8px 15px;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        /* Trust Badges Strip */
+        .trust-badges-strip {
+            width: 95%;
+            max-width: 1300px;
+            margin: 30px auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .trust-badge-card {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            border: 1px solid #f0f0f0;
+            transition: 0.3s;
+        }
+
+        .trust-badge-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .trust-icon {
+            font-size: 32px;
+            background: #e8f5e9;
+            width: 55px;
+            height: 55px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .trust-text h4 {
+            margin: 0;
+            font-size: 16px;
+            color: #222;
+        }
+
+        .trust-text p {
+            margin: 3px 0 0;
+            font-size: 13px;
+            color: #666;
+        }
+
+        /* Footer */
+        .main-footer {
+            background: #111827;
+            color: #9ca3af;
+            padding: 50px 30px 20px;
+            margin-top: 60px;
+        }
+
+        .footer-grid {
+            width: 95%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 35px;
+        }
+
+        .footer-col h3 {
+            color: white;
+            margin-bottom: 18px;
+            font-size: 18px;
+        }
+
+        .footer-col a {
+            color: #9ca3af;
+            text-decoration: none;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .footer-col a:hover {
+            color: #34d399;
+        }
+
+        .footer-bottom {
+            width: 95%;
+            max-width: 1200px;
+            margin: 40px auto 0;
+            padding-top: 20px;
+            border-top: 1px solid #1f2937;
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<!-- Announcement Bar -->
+<div class="announcement-bar">
+    🎉 FREE EXPRESS SHIPPING ON ORDERS OVER ₹500 | ⚡ 100% QUALITY GUARANTEED
+</div>
+
+<nav class="navbar">
+
+    <div class="logo">
+        🛒 TeluguPeopleStore
+    </div>
+
+    <form class="search" action="/" method="GET">
+
+        <input
+            type="text"
+            name="search"
+            value="{{ request.args.get('search','') }}"
+            placeholder="Search for products, groceries & brands...">
+
+        <button type="submit">
+            🔍 Search
+        </button>
+
+    </form>
+
+    <div class="menu">
+
+        <a href="/">🏠 Home</a>
+
+        <a href="/categories">
+            📂 Categories
+        </a>
+
+        <a href="/offers" style="color: #ff9800; font-weight: bold;">
+            🔥 Offers
+        </a>
+
+        <a href="/cart">
+            🛒 Cart ({{ cart_count }})
+        </a>
+
+        <a href="/my_orders">
+            📦 My Orders
+        </a>
+
+        {% if username %}
+
+            <a href="/account">
+                👤 {{ username }}
+            </a>
+
+            <a href="/logout">
+                🚪 Logout
+            </a>
+
+        {% else %}
+
+            <a href="/login">
+                Login
+            </a>
+
+            <a href="/admin">
+                Admin
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</nav>
+
+<!-- Hero Top Section with Split Banner & Side Video -->
+<div class="hero-wrapper">
+    <div class="hero-split-container">
+        <!-- Left Side: Slide Banner Carousel -->
+        <div class="hero-left-banner">
+            <div class="slider">
+                {% if banners %}
+                    {% for banner in banners %}
+                    <div class="slide">
+                        <img src="{{ url_for('static', filename='banners/' + (banner['image'] if banner['image'] else banner[1])) }}" alt="Slide Banner">
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="hero-banner-fallback">
+                        <h1>Welcome to TeluguPeopleStore</h1>
+                        <p>Quality Products Delivered Fast to Your Doorstep</p>
+                        <a href="#products"><button class="shop-btn">🛒 Shop Now</button></a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Side: Header Video -->
+        <div class="hero-right-video">
+            <div class="video-card">
+                <span class="video-badge">🎬 Featured Video</span>
+                <video autoplay muted loop playsinline controls>
+                    <source src="{{ url_for('static', filename='videos/' + (home_video or 'video.mp4')) }}" type="video/mp4">
+                    Your browser does not support video.
+                </video>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Trust Badges Strip -->
+<div class="trust-badges-strip">
+    <div class="trust-badge-card">
+        <div class="trust-icon">🚚</div>
+        <div class="trust-text">
+            <h4>Free & Fast Delivery</h4>
+            <p>Fast dispatch in 2-4 days</p>
+        </div>
+    </div>
+    <div class="trust-badge-card">
+        <div class="trust-icon">🛡️</div>
+        <div class="trust-text">
+            <h4>100% Quality Assurance</h4>
+            <p>Handpicked fresh products</p>
+        </div>
+    </div>
+    <div class="trust-badge-card">
+        <div class="trust-icon">🔄</div>
+        <div class="trust-text">
+            <h4>7-Day Easy Returns</h4>
+            <p>Hassle-free return policy</p>
+        </div>
+    </div>
+    <div class="trust-badge-card">
+        <div class="trust-icon">💳</div>
+        <div class="trust-text">
+            <h4>100% Secure Payment</h4>
+            <p>Cash on delivery & online</p>
+        </div>
+    </div>
+</div>
+
+<!-- Shop By Category -->
+
+<section class="categories">
+
+    <h2>🛍 Shop by Category</h2>
+
+    <div class="category-grid">
+
+        <a href="/" class="category-card">
+            🌟
+            <span>All</span>
+        </a>
+
+        {% if categories %}
+            {% for cat in categories %}
+            <a href="/?category={{ cat['name'] }}" class="category-card">
+                {{ cat['icon'] }}
+                <span>{{ cat['name'] }}</span>
+            </a>
+            {% endfor %}
+        {% endif %}
+
+    </div>
+
+</section>
+
+<!-- Today's Deals -->
+
+<section class="deals">
+
+    <h2>⚡ Today's Deals</h2>
+
+    <div class="deal-container">
+        {% if deals %}
+            {% for deal in deals %}
+            <div class="deal-box">
+                <h3>{{ deal['icon'] }} {{ deal['title'] }}</h3>
+                <p>{{ deal['discount'] }}</p>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="deal-box">
+                <h3>⚡ Mega Sale</h3>
+                <p>Up to 50% OFF</p>
+            </div>
+        {% endif %}
+    </div>
+
+</section>
+
+<!-- Products Section -->
+<section class="products" id="products">
+
+{% if selected_category %}
+<div style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; background: #e8f5e9; padding: 15px 25px; border-radius: 12px; margin-bottom: 10px;">
+    <h2 style="color: #0a7d32; margin: 0;">🏷️ Category: "{{ selected_category }}"</h2>
+    <a href="/" style="background: #0a7d32; color: white; text-decoration: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; font-size: 14px;">Show All Products</a>
+</div>
+{% endif %}
+
+{% if products %}
+
+{% for product in products %}
+
+<div class="card">
+
+    <a href="/product/{{ product[0] }}">
+
+        <img
+        src="{{ url_for('static',
+        filename='images/' + product[3]) }}"
+        alt="{{ product[1] }}">
+
+    </a>
+
+    {% if product[4] %}
+    <span style="background: #e8f5e9; color: #0a7d32; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-bottom: 6px; display: inline-block;">🏷️ {{ product[4] }}</span>
+    {% endif %}
+
+    <h3>
+
+        <a href="/product/{{ product[0] }}"
+        style="text-decoration:none;color:black;">
+
+            {{ product[1] }}
+
+        </a>
+
+    </h3>
+
+    <p>
+
+        ₹{{ product[2] }}
+
+    </p>
+
+    <form
+        action="/add_to_cart/{{ product[0] }}"
+        method="GET">
+
+        <button type="submit">
+
+            🛒 Add To Cart
+
+        </button>
+
+    </form>
+
+</div>
+
+{% endfor %}
+
+{% else %}
+
+<h2
+style="text-align:center;
+width:100%;
+color:red;">
+
+No products found.
+
+</h2>
+
+{% endif %}
+
+</section>
+
+<!-- Customer Support Contact & Message Box Section -->
+<section style="width: 95%; max-width: 1200px; margin: 50px auto 20px; background: white; border-radius: 20px; padding: 35px; box-shadow: 0 5px 20px rgba(0,0,0,0.06); border: 1px solid #eee;">
+    <div style="display: flex; gap: 40px; flex-wrap: wrap; align-items: center;">
+        <div style="flex: 1; min-width: 280px;">
+            <span style="background: #e8f5e9; color: #0a7d32; padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold;">💬 24/7 Helpline Support</span>
+            <h2 style="font-size: 28px; margin: 12px 0 10px; color: #111;">Need Help or Have a Question?</h2>
+            <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">Our dedicated Customer Care support team is available 24/7 to assist with your orders, returns, and product inquiries.</p>
+            
+            <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; padding: 18px 22px; border-radius: 16px; display: flex; align-items: center; gap: 15px;">
+                <div style="font-size: 36px; color: #0a7d32;"><i class="fa-solid fa-headset"></i></div>
+                <div>
+                    <h4 style="margin: 0; color: #0a7d32; font-size: 15px; font-weight: 800;">Customer Care Helpline & Support</h4>
+                    <p style="margin: 4px 0 2px; font-weight: 800; font-size: 17px; color: #0f172a;">📞 {{ cc_phone }} &nbsp;|&nbsp; <i class="fa-brands fa-whatsapp text-green"></i> {{ cc_whatsapp }}</p>
+                    <span style="font-size: 12.5px; color: #475569;"><i class="fa-solid fa-clock"></i> {{ cc_timing }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div style="flex: 1.2; min-width: 280px; background: #fafafa; padding: 25px; border-radius: 16px; border: 1px solid #eee;">
+            <h3 style="margin-bottom: 12px; color: #111;">✉️ Write a Message to Customer Care</h3>
+            <form action="/send_message" method="POST">
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px;">
+                    <input type="text" name="name" placeholder="Your Full Name" value="{{ username or '' }}" required style="flex:1; min-width: 140px; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px;">
+                    <input type="text" name="phone" placeholder="Phone Number" required style="flex:1; min-width: 140px; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px;">
+                </div>
+                <input type="email" name="email" placeholder="Email Address (Optional)" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; margin-bottom: 10px;">
+                <textarea name="message" placeholder="Type your message or inquiry here..." required style="width: 100%; height: 90px; padding: 12px; border: 1px solid #ccc; border-radius: 8px; resize: none; font-size: 14px; margin-bottom: 12px; font-family: inherit;"></textarea>
+                <button type="submit" style="width: 100%; background: #0a7d32; color: white; border: none; padding: 14px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer;">📩 Send Message to Support</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Main High-Elevation Footer -->
+<footer class="pro-footer-elevation">
+    <div class="footer-top-grid">
+        <div class="footer-brand-col">
+            <div class="footer-logo">🛒 TeluguPeopleStore</div>
+            <p class="brand-sub">Your trusted online destination for authentic regional products, fresh pickles, sweets, and everyday essentials delivered directly to your home.</p>
+            <div class="footer-social-links">
+                <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+
+        <div class="footer-links-col">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="/"><i class="fa-solid fa-chevron-right"></i> Home</a></li>
+                <li><a href="/categories"><i class="fa-solid fa-chevron-right"></i> Categories</a></li>
+                <li><a href="/offers"><i class="fa-solid fa-chevron-right"></i> Special Offers</a></li>
+                <li><a href="/cart"><i class="fa-solid fa-chevron-right"></i> Shopping Cart</a></li>
+                <li><a href="/my_orders"><i class="fa-solid fa-chevron-right"></i> My Orders</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-contact-col">
+            <h3>Customer Support</h3>
+            <p><i class="fa-solid fa-phone text-green"></i> <b>{{ cc_phone }}</b></p>
+            <p><i class="fa-brands fa-whatsapp text-green"></i> <b>{{ cc_whatsapp }}</b></p>
+            <p><i class="fa-solid fa-envelope text-blue"></i> {{ cc_email }}</p>
+            <p><i class="fa-solid fa-location-dot text-red"></i> {{ cc_address }}</p>
+        </div>
+
+        <div class="footer-designer-col">
+            <div class="designer-card-elevation">
+                <div class="sparkle-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <span class="des-label">Website Designed & Developed By</span>
+                <h2 class="designer-name">Kowshik</h2>
+                <div class="rk-uni-badge">
+                    <i class="fa-solid fa-graduation-cap"></i> RK University
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+        <div class="copy-text">© 2026 <b>TeluguPeopleStore</b>. All Rights Reserved.</div>
+        <div class="footer-credit-pill">
+            Crafted with <i class="fa-solid fa-heart text-red"></i> by <b>Kowshik (RK University)</b>
+        </div>
+    </div>
+</footer>
+
+<script>
+
+let slides = document.querySelectorAll(".slide");
+
+let current = 0;
+
+function showSlides(){
+
+    if(slides.length === 0){
+        return;
+    }
+
+    slides.forEach(slide=>{
+        slide.style.display="none";
+    });
+
+    current++;
+
+    if(current > slides.length){
+        current = 1;
+    }
+
+    slides[current-1].style.display="block";
+
+    setTimeout(showSlides,3000);
+
+}
+
+showSlides();
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Categories & Min Order Limits - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body admin-body">
+
+<nav class="navbar pro-nav admin-nav">
+    <div class="logo">
+        <a href="/dashboard" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore Admin</a>
+    </div>
+    <div class="menu">
+        <a href="/dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="/manage_products"><i class="fa-solid fa-boxes-stacked"></i> Products</a>
+        <a href="/"><i class="fa-solid fa-globe"></i> Website</a>
+        <a href="/admin_logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+</nav>
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>🏷️ Manage Categories & Minimum Order Limits</h1>
+        <p>Set minimum purchase amounts per category required for users to place orders (e.g., Pickles min ₹300).</p>
+    </div>
+
+    {% if error %}
+    <div class="admin-alert error">
+        <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="admin-card-box">
+        <h3>➕ Add New Category</h3>
+        <form action="/manage_categories" method="POST" class="admin-form-inline">
+            <div class="form-row-grid">
+                <div class="field">
+                    <label>Category Name</label>
+                    <input type="text" name="name" placeholder="Category Name (e.g. Pickles)" required>
+                </div>
+                <div class="field">
+                    <label>Icon / Emoji</label>
+                    <input type="text" name="icon" placeholder="Emoji (e.g. 🥭)" value="🛍️">
+                </div>
+                <div class="field">
+                    <label>Minimum Order Amount (₹)</label>
+                    <input type="number" name="min_order_amount" placeholder="e.g. 300 (0 for no limit)" value="0" min="0">
+                </div>
+                <div class="field btn-field">
+                    <button type="submit" class="admin-btn primary"><i class="fa-solid fa-plus"></i> Add Category</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="admin-card-box mt-30">
+        <h3>Existing Store Categories & Minimum Purchase Limits</h3>
+        {% if categories %}
+        <div class="table-responsive">
+            <table class="pro-admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Icon</th>
+                        <th>Category Name</th>
+                        <th>Total Items</th>
+                        <th>Minimum Order Limit (₹)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cat in categories %}
+                    <tr>
+                        <td>#{{ cat['id'] }}</td>
+                        <td style="font-size: 24px;">{{ cat['icon'] }}</td>
+                        <td><strong>{{ cat['name'] }}</strong></td>
+                        <td><span class="badge-count">📦 {{ cat['product_count'] }} products</span></td>
+                        <td>
+                            <form action="/update_category_min_order/{{ cat['id'] }}" method="POST" class="inline-update-form">
+                                <div class="min-amount-input-group">
+                                    <span class="currency-symbol">₹</span>
+                                    <input type="number" name="min_order_amount" value="{{ cat['min_order_amount'] or 0 }}" min="0" class="min-amt-field">
+                                    <button type="submit" class="btn-save-sm" title="Save minimum order limit"><i class="fa-solid fa-check"></i> Save</button>
+                                </div>
+                            </form>
+                        </td>
+                        <td>
+                            <div class="table-actions">
+                                <a href="/add_product?category={{ cat['name'] }}" class="btn-action green" title="Add product to this category"><i class="fa-solid fa-plus"></i> Add Product</a>
+                                <a href="/delete_category/{{ cat['id'] }}" class="btn-action red" onclick="return confirm('Are you sure you want to delete category {{ cat['name'] }}?');" title="Delete category"><i class="fa-solid fa-trash"></i> Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="no-data-msg">No categories configured yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>

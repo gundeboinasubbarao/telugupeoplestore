@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Deals - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .admin-container {
+            width: 90%;
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-card {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .form-row input {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .input-title {
+            flex: 2;
+            min-width: 180px;
+        }
+
+        .input-discount {
+            flex: 2;
+            min-width: 180px;
+        }
+
+        .input-icon {
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .btn-submit {
+            background: #ff5722;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-submit:hover {
+            background: #e64a19;
+        }
+
+        .deals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .deal-admin-box {
+            background: linear-gradient(135deg, #ff9800, #ff5722);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .deal-admin-box h3 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .deal-admin-box p {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .btn-delete {
+            background: rgba(255,255,255,0.25);
+            color: white;
+            border: 1px solid white;
+            text-decoration: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        .btn-delete:hover {
+            background: #d32f2f;
+            border-color: #d32f2f;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #0a7d32;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            🛒 TeluguPeopleStore Admin
+        </div>
+        <div class="menu">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/">Website</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <a href="/dashboard" class="back-link">⬅ Back to Dashboard</a>
+        <h1>⚡ Manage Today's Deals</h1>
+        <p style="color: #666; margin-bottom: 20px;">Add and update promotional offer boxes displayed in "Today's Deals" section on the storefront.</p>
+
+        <div class="form-card">
+            <h3>➕ Add New Deal Offer</h3>
+            <form action="/manage_deals" method="POST">
+                <div class="form-row">
+                    <input type="text" name="title" class="input-title" placeholder="Title (e.g. Electronics)" required>
+                    <input type="text" name="discount" class="input-discount" placeholder="Discount (e.g. Flat 50% OFF)" required>
+                    <input type="text" name="icon" class="input-icon" placeholder="Icon (e.g. 📱)" value="⚡">
+                    <button type="submit" class="btn-submit">➕ Add Deal</button>
+                </div>
+            </form>
+        </div>
+
+        <h2>Current Storefront Deals</h2>
+        {% if deals %}
+        <div class="deals-grid">
+            {% for deal in deals %}
+            <div class="deal-admin-box">
+                <h3>{{ deal['icon'] }} {{ deal['title'] }}</h3>
+                <p>{{ deal['discount'] }}</p>
+                <a href="/delete_deal/{{ deal['id'] }}" class="btn-delete" onclick="return confirm('Are you sure you want to delete this deal?');">🗑️ Delete Deal</a>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="color: #888; margin-top: 20px;">No deals configured.</p>
+        {% endif %}
+    </div>
+
+</body>
+
+</html>

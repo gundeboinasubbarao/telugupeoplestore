@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Shopping Cart - TeluguPeopleStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body">
+
+<nav class="navbar pro-nav">
+    <div class="logo">
+        <a href="/" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore</a>
+    </div>
+    <div class="menu">
+        <a href="/"><i class="fa-solid fa-store"></i> Shop</a>
+        <a href="/categories"><i class="fa-solid fa-layer-group"></i> Categories</a>
+        <a href="/my_orders"><i class="fa-solid fa-box"></i> My Orders</a>
+        <a href="/account"><i class="fa-solid fa-user"></i> Account</a>
+    </div>
+</nav>
+
+<div class="cart-wrapper">
+    <div class="cart-header-title">
+        <h1>🛒 Your Shopping Cart</h1>
+        <p>Review items in your cart and proceed to secure UPI checkout</p>
+    </div>
+
+    {% if warnings %}
+    <div class="cart-warnings-box">
+        <div class="warning-title"><i class="fa-solid fa-triangle-exclamation"></i> Category Order Action Required</div>
+        {% for w in warnings %}
+        <div class="warning-card">
+            <div class="warning-info">
+                <strong>Category "{{ w.category }}" Minimum Requirement:</strong>
+                <span>Current order total: <b>₹{{ w.current_subtotal }}</b> / Required: <b>₹{{ w.min_amount }}</b></span>
+                <p class="warning-msg"><i class="fa-solid fa-circle-info"></i> Please add <b>₹{{ w.needed }}</b> more worth of items from <b>{{ w.category }}</b> to proceed to checkout.</p>
+            </div>
+            <a href="/categories?category={{ w.category }}" class="add-more-btn">
+                <i class="fa-solid fa-cart-plus"></i> Add {{ w.category }} Items
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if cart_items %}
+    <div class="cart-grid">
+        <!-- Main Cart Items List -->
+        <div class="cart-items-section">
+            <div class="free-shipping-bar">
+                {% if subtotal >= 500 %}
+                <div class="shipping-status success">
+                    <i class="fa-solid fa-truck-fast"></i> <strong>Congratulations!</strong> You unlocked FREE Delivery!
+                </div>
+                {% else %}
+                <div class="shipping-status info">
+                    <i class="fa-solid fa-truck-ramp-box"></i> Add <strong>₹{{ 500 - subtotal }}</strong> more for <strong>FREE Delivery</strong>! (Orders above ₹500)
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="cart-items-card">
+                <div class="cart-card-header">
+                    <span>Items ({{ cart_items|length }})</span>
+                    <span>Quantity & Subtotal</span>
+                </div>
+
+                {% for item in cart_items %}
+                <div class="pro-cart-item">
+                    <img class="pro-cart-img" src="{{ url_for('static', filename='images/' + item['image']) }}" alt="{{ item['name'] }}">
+                    <div class="pro-cart-info">
+                        <span class="cat-tag">{{ item['category'] or 'General' }}</span>
+                        <h3 class="item-name">{{ item['name'] }}</h3>
+                        <p class="item-price">₹{{ item['price'] }} <span class="unit-label">/ item</span></p>
+                    </div>
+                    <div class="pro-cart-actions">
+                        <div class="pro-qty-stepper">
+                            <a href="/decrease/{{ item['id'] }}" class="qty-step-btn" title="Decrease quantity"><i class="fa-solid fa-minus"></i></a>
+                            <span class="qty-number">{{ item['quantity'] }}</span>
+                            <a href="/increase/{{ item['id'] }}" class="qty-step-btn" title="Increase quantity"><i class="fa-solid fa-plus"></i></a>
+                        </div>
+                        <div class="item-item-total">
+                            ₹{{ item['price'] * item['quantity'] }}
+                        </div>
+                        <a href="/remove/{{ item['id'] }}" class="pro-remove-btn" title="Remove item">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="cart-actions-row">
+                <a href="/" class="continue-shopping-link">
+                    <i class="fa-solid fa-arrow-left"></i> Continue Shopping
+                </a>
+            </div>
+        </div>
+
+        <!-- Summary & Order Checkout Box -->
+        <div class="cart-summary-section">
+            <div class="summary-card">
+                <h2>Order Summary</h2>
+                <hr class="summary-divider">
+
+                <div class="summary-row">
+                    <span>Items Subtotal</span>
+                    <span>₹{{ subtotal }}</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Delivery Charges</span>
+                    {% if delivery == 0 %}
+                    <span class="free-badge">FREE</span>
+                    {% else %}
+                    <span>₹{{ delivery }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="category-breakdown">
+                    <h4>Category Subtotals:</h4>
+                    {% for cat, amt in category_totals.items() %}
+                    <div class="cat-sub-row">
+                        <span><i class="fa-solid fa-tag"></i> {{ cat }}</span>
+                        <span>₹{{ amt }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <hr class="summary-divider">
+
+                <div class="summary-row total-row">
+                    <span>Grand Total</span>
+                    <span class="total-price">₹{{ grand_total }}</span>
+                </div>
+
+                {% if can_checkout %}
+                <a href="/checkout" class="checkout-submit-btn">
+                    <i class="fa-solid fa-lock"></i> Proceed to Checkout <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                {% else %}
+                <button class="checkout-submit-btn disabled" disabled title="Category minimum requirement not met">
+                    <i class="fa-solid fa-ban"></i> Minimum Purchase Not Met
+                </button>
+                <p class="min-order-note"><i class="fa-solid fa-triangle-exclamation"></i> Please fulfill category minimum requirements above to enable checkout.</p>
+                {% endif %}
+
+                <div class="guarantee-box">
+                    <div><i class="fa-solid fa-shield-halved"></i> 100% Authentic Products</div>
+                    <div><i class="fa-solid fa-qrcode"></i> Instant UPI Payment</div>
+                    <div><i class="fa-solid fa-headset"></i> Customer Support Assistance</div>
+                </div>
+            </div>
+
+            <!-- Customer Care Help Card -->
+            <div class="support-card-mini">
+                <div class="support-title"><i class="fa-solid fa-headset"></i> Need Help with Order?</div>
+                <p class="support-detail">Call/WhatsApp: <b>{{ cc_phone }}</b></p>
+                <p class="support-detail">Email: <b>{{ cc_email }}</b></p>
+                <p class="support-detail">Timing: <b>{{ cc_timing }}</b></p>
+                <a href="https://wa.me/{{ cc_whatsapp|replace(' ', '')|replace('+', '') }}" target="_blank" class="whatsapp-btn-sm">
+                    <i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="empty-cart-card">
+        <div class="empty-icon"><i class="fa-solid fa-cart-arrow-down"></i></div>
+        <h2>Your Shopping Cart is Empty</h2>
+        <p>Looks like you haven't added any products to your cart yet.</p>
+        <a href="/" class="primary-shop-btn"><i class="fa-solid fa-bag-shopping"></i> Start Shopping Now</a>
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>

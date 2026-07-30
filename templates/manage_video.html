@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Homepage Video - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .admin-container {
+            width: 90%;
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .video-preview-box {
+            margin: 25px 0;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            max-height: 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .video-preview-box video {
+            width: 100%;
+            max-height: 350px;
+            object-fit: cover;
+        }
+
+        .upload-card {
+            background: #f9f9f9;
+            padding: 25px;
+            border-radius: 12px;
+            border: 2px dashed #0a7d32;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .upload-card form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .upload-card input[type="file"] {
+            padding: 10px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        .btn-submit {
+            background: #0a7d32;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-submit:hover {
+            background: #086628;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #0a7d32;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            🛒 TeluguPeopleStore Admin
+        </div>
+        <div class="menu">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/">Website</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <div class="admin-container">
+        <a href="/dashboard" class="back-link">⬅ Back to Dashboard</a>
+        <h1>🎬 Manage Homepage Video</h1>
+        <p style="color: #666; margin-bottom: 10px;">Upload a video file (.mp4, .webm) to replace the hero header video on the storefront home page.</p>
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <h2>Current Active Video</h2>
+        <div class="video-preview-box">
+            <video autoplay muted loop playsinline controls>
+                <source src="{{ url_for('static', filename='videos/' + current_video) }}" type="video/mp4">
+                Your browser does not support HTML5 video.
+            </video>
+        </div>
+
+        <div class="upload-card">
+            <h3>📹 Upload & Replace Video</h3>
+            <form action="/manage_video" method="POST" enctype="multipart/form-data">
+                <input type="file" name="video" accept="video/mp4,video/webm,video/ogg" required>
+                <button type="submit" class="btn-submit">🚀 Replace Homepage Video</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+
+</html>

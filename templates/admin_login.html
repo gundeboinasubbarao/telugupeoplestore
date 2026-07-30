@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal Login - TeluguPeopleStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body admin-body">
+
+<nav class="navbar pro-nav admin-nav">
+    <div class="logo">
+        <a href="/" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore Admin Portal</a>
+    </div>
+    <div class="menu">
+        <a href="/"><i class="fa-solid fa-globe"></i> Return to Store Front</a>
+        <a href="/login"><i class="fa-solid fa-user"></i> Customer Login</a>
+    </div>
+</nav>
+
+<div class="auth-split-wrapper">
+    <!-- Left Hero Showcase Pane -->
+    <div class="auth-hero-pane admin-hero-pane">
+        <div class="auth-hero-badge admin-badge"><i class="fa-solid fa-user-shield"></i> STORE MANAGEMENT CONTROL PANEL</div>
+        <h1>Executive Store <br><span>Administrator Portal</span></h1>
+        <p class="auth-hero-desc">Secure administrative access to manage product inventories, review orders, verify customer payments, approve accounts, and track returns.</p>
+
+        <div class="auth-features-list">
+            <div class="auth-feature-item">
+                <div class="feat-icon admin-feat"><i class="fa-solid fa-chart-line"></i></div>
+                <div>
+                    <h4>Real-time Order & Returns Dashboard</h4>
+                    <p>Live notification pop badges for unseen orders & returns</p>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <div class="feat-icon admin-feat"><i class="fa-solid fa-user-check"></i></div>
+                <div>
+                    <h4>Customer Account Approval System</h4>
+                    <p>Approve or manage customer accounts with one click</p>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <div class="feat-icon admin-feat"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                <div>
+                    <h4>Payment Screenshot Proof Verification</h4>
+                    <p>Verify UPI payment screenshots before order dispatch</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-trust-pill admin-pill">
+            <i class="fa-solid fa-lock text-green"></i> Encrypted Session Authentication & Access Control Active
+        </div>
+    </div>
+
+    <!-- Right Form Pane -->
+    <div class="auth-form-pane">
+        <div class="auth-card-pro admin-card">
+            <div class="auth-card-header">
+                <div class="auth-icon-circle admin-circle"><i class="fa-solid fa-user-shield"></i></div>
+                <h2>Admin Login</h2>
+                <p>Enter administrator credentials to authenticate</p>
+            </div>
+
+            {% if error %}
+            <div class="product-alert" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; margin-bottom: 20px; font-size: 13.5px; border-radius: 12px;">
+                <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="POST" class="pro-auth-form">
+                <div class="form-group-pro">
+                    <label for="username"><i class="fa-solid fa-user"></i> Admin Username <span class="req">*</span></label>
+                    <div class="input-wrap-icon">
+                        <i class="fa-solid fa-user-gear input-icon"></i>
+                        <input type="text" id="username" name="username" placeholder="Enter admin username" required>
+                    </div>
+                </div>
+
+                <div class="form-group-pro">
+                    <label for="password"><i class="fa-solid fa-key"></i> Password <span class="req">*</span></label>
+                    <div class="input-wrap-icon">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input type="password" id="password" name="password" placeholder="Enter admin password" required>
+                        <i class="fa-solid fa-eye toggle-pass" onclick="togglePassVisibility('password', this)"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-auth-submit admin-btn-submit">
+                    <i class="fa-solid fa-right-to-bracket"></i> Login to Admin Dashboard
+                </button>
+            </form>
+
+            <div class="auth-divider"><span>STORE FRONT</span></div>
+
+            <div class="auth-secondary-action">
+                <p>Not an administrator?</p>
+                <a href="/" class="btn-secondary-link"><i class="fa-solid fa-store"></i> Back to Shopping Store Front</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="pro-footer-elevation">
+    <div class="footer-top-grid">
+        <div class="footer-brand-col">
+            <div class="footer-logo">🛒 TeluguPeopleStore</div>
+            <p class="brand-sub">Your trusted online destination for authentic regional products, fresh pickles, sweets, and everyday essentials delivered directly to your home.</p>
+            <div class="footer-social-links">
+                <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+
+        <div class="footer-links-col">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="/"><i class="fa-solid fa-chevron-right"></i> Home</a></li>
+                <li><a href="/categories"><i class="fa-solid fa-chevron-right"></i> Categories</a></li>
+                <li><a href="/offers"><i class="fa-solid fa-chevron-right"></i> Special Offers</a></li>
+                <li><a href="/cart"><i class="fa-solid fa-chevron-right"></i> Shopping Cart</a></li>
+                <li><a href="/my_orders"><i class="fa-solid fa-chevron-right"></i> My Orders</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-contact-col">
+            <h3>Customer Support</h3>
+            <p><i class="fa-solid fa-phone text-green"></i> <b>{{ cc_phone }}</b></p>
+            <p><i class="fa-brands fa-whatsapp text-green"></i> <b>{{ cc_whatsapp }}</b></p>
+            <p><i class="fa-solid fa-envelope text-blue"></i> {{ cc_email }}</p>
+            <p><i class="fa-solid fa-location-dot text-red"></i> {{ cc_address }}</p>
+        </div>
+
+        <div class="footer-designer-col">
+            <div class="designer-card-elevation">
+                <div class="sparkle-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <span class="des-label">Website Designed & Developed By</span>
+                <h2 class="designer-name">Kowshik</h2>
+                <div class="rk-uni-badge">
+                    <i class="fa-solid fa-graduation-cap"></i> RK University
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+        <div class="copy-text">© 2026 <b>TeluguPeopleStore</b>. All Rights Reserved.</div>
+        <div class="footer-credit-pill">
+            Crafted with <i class="fa-solid fa-heart text-red"></i> by <b>Kowshik (RK University)</b>
+        </div>
+    </div>
+</footer>
+
+<script>
+function togglePassVisibility(id, iconEl) {
+    var input = document.getElementById(id);
+    if (input.type === "password") {
+        input.type = "text";
+        iconEl.classList.remove("fa-eye");
+        iconEl.classList.add("fa-eye-slash");
+    } else {
+        input.type = "password";
+        iconEl.classList.remove("fa-eye-slash");
+        iconEl.classList.add("fa-eye");
+    }
+}
+</script>
+
+</body>
+</html>

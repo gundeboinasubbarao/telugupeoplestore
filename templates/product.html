@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product['name'] }} - TeluguPeopleStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body">
+
+<nav class="navbar pro-nav">
+    <div class="logo">
+        <a href="/" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore</a>
+    </div>
+    <div class="menu">
+        <a href="/"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="/categories"><i class="fa-solid fa-layer-group"></i> Categories</a>
+        <a href="/cart"><i class="fa-solid fa-cart-shopping"></i> Cart ({{ cart_count }})</a>
+        <a href="/my_orders"><i class="fa-solid fa-box"></i> My Orders</a>
+        {% if username %}
+            <a href="/account"><i class="fa-solid fa-user"></i> {{ username }}</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        {% else %}
+            <a href="/login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="product-wrapper">
+    <div class="breadcrumbs-bar">
+        <a href="/"><i class="fa-solid fa-house"></i> Home</a>
+        <i class="fa-solid fa-chevron-right sep"></i>
+        <a href="/categories?category={{ product['category'] }}">{{ product['category'] or 'Store' }}</a>
+        <i class="fa-solid fa-chevron-right sep"></i>
+        <span>{{ product['name'] }}</span>
+    </div>
+
+    {% if return_success %}
+    <div class="product-alert success">
+        <i class="fa-solid fa-circle-check"></i> Return request submitted successfully! Our customer support will contact you shortly.
+    </div>
+    {% endif %}
+
+    {% if review_success %}
+    <div class="product-alert success">
+        <i class="fa-solid fa-star"></i> Thank you! Your review has been published.
+    </div>
+    {% endif %}
+
+    <!-- Main Product Card View -->
+    <div class="product-hero-container">
+        <!-- Left: Interactive Gallery -->
+        <div class="gallery-column">
+            <div class="main-image-viewport">
+                <img id="mainDisplayImg" src="{{ url_for('static', filename='images/' + product['image']) }}" alt="{{ product['name'] }}" class="featured-img">
+            </div>
+
+            <!-- 4 Thumbnail Selector Images -->
+            <div class="thumbnails-row">
+                {% if product['image'] %}
+                <div class="thumb-box active" onclick="switchImage('{{ url_for('static', filename='images/' + product['image']) }}', this)">
+                    <img src="{{ url_for('static', filename='images/' + product['image']) }}" alt="Thumb 1">
+                </div>
+                {% endif %}
+
+                {% if product['image2'] %}
+                <div class="thumb-box" onclick="switchImage('{{ url_for('static', filename='images/' + product['image2']) }}', this)">
+                    <img src="{{ url_for('static', filename='images/' + product['image2']) }}" alt="Thumb 2">
+                </div>
+                {% endif %}
+
+                {% if product['image3'] %}
+                <div class="thumb-box" onclick="switchImage('{{ url_for('static', filename='images/' + product['image3']) }}', this)">
+                    <img src="{{ url_for('static', filename='images/' + product['image3']) }}" alt="Thumb 3">
+                </div>
+                {% endif %}
+
+                {% if product['image4'] %}
+                <div class="thumb-box" onclick="switchImage('{{ url_for('static', filename='images/' + product['image4']) }}', this)">
+                    <img src="{{ url_for('static', filename='images/' + product['image4']) }}" alt="Thumb 4">
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right: Details & Purchase Column -->
+        <div class="product-info-column">
+            {% if product['category'] %}
+            <span class="category-badge"><i class="fa-solid fa-tag"></i> {{ product['category'] }}</span>
+            {% endif %}
+
+            <h1 class="p-title">{{ product['name'] }}</h1>
+
+            <div class="rating-summary-row">
+                <div class="stars-badge-pro"><i class="fa-solid fa-star"></i> {{ avg_rating }} / 5.0</div>
+                <a href="#reviewsSection" class="review-count-link">({{ review_count }} Verified Customer Reviews)</a>
+            </div>
+
+            <div class="price-hero-box">
+                <span class="price-val">₹{{ product['price'] }}</span>
+                <span class="mrp-val">₹{{ product['price'] + 50 }}</span>
+                <span class="save-badge">SAVE ₹50</span>
+                <span class="tax-info">Inclusive of all taxes</span>
+            </div>
+
+            <!-- Product Description Section -->
+            <div class="description-card-box">
+                <h3><i class="fa-solid fa-file-lines"></i> Product Overview & Details</h3>
+                <div class="desc-text-content">
+                    {{ product['description'] or 'Premium quality authentic product directly sourced to ensure freshness and highest quality taste. Guaranteed 100% genuine quality.' }}
+                </div>
+            </div>
+
+            <div class="product-perks-grid">
+                <div class="perk-card">
+                    <i class="fa-solid fa-circle-check text-green"></i>
+                    <div><b>In Stock</b> Ready for dispatch</div>
+                </div>
+                <div class="perk-card">
+                    <i class="fa-solid fa-truck-fast text-blue"></i>
+                    <div><b>Express Delivery</b> (2-4 Days)</div>
+                </div>
+                <div class="perk-card">
+                    <i class="fa-solid fa-rotate-left text-orange"></i>
+                    <div><b>7-Day Return</b> Easy Policy</div>
+                </div>
+                <div class="perk-card">
+                    <i class="fa-solid fa-shield-halved text-purple"></i>
+                    <div><b>Quality Assured</b> 100% Authentic</div>
+                </div>
+            </div>
+
+            <div class="purchase-actions-row">
+                <a href="/add_to_cart/{{ product['id'] }}" class="btn-action-lg cart-btn">
+                    <i class="fa-solid fa-cart-plus"></i> Add To Cart
+                </a>
+                <a href="/buy_now/{{ product['id'] }}" class="btn-action-lg buy-btn">
+                    <i class="fa-solid fa-bolt"></i> Buy Now (UPI)
+                </a>
+            </div>
+
+            <div class="support-footer-mini">
+                <i class="fa-solid fa-headset"></i> Order Assistance / Inquiries: Call <b>{{ cc_phone }}</b>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabbed Section: Customer Reviews & Easy Return -->
+    <div class="product-tabs-container" id="reviewsSection">
+
+
+        <!-- Customer Feedback & Reviews -->
+        <div class="tab-card mt-30">
+            <h2><i class="fa-solid fa-comments"></i> Customer Ratings & Verified Reviews</h2>
+
+            <div class="add-review-box">
+                <h3>✍️ Write a Customer Review</h3>
+                <form action="/add_review/{{ product['id'] }}" method="POST" class="review-form">
+                    <div class="form-row-2">
+                        <input type="text" name="user_name" placeholder="Your Full Name" value="{{ username or '' }}" required>
+                        <select name="rating" required>
+                            <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+                            <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                            <option value="3">⭐⭐⭐ (3 - Good)</option>
+                            <option value="2">⭐⭐ (2 - Fair)</option>
+                            <option value="1">⭐ (1 - Poor)</option>
+                        </select>
+                    </div>
+                    <textarea name="comment" placeholder="Write your experience with this product..." required rows="4"></textarea>
+                    <button type="submit" class="submit-review-btn"><i class="fa-solid fa-star"></i> Post Review</button>
+                </form>
+            </div>
+
+            <div class="reviews-list-container">
+                <h3>Customer Reviews ({{ reviews | length }})</h3>
+                {% if reviews %}
+                    {% for rev in reviews %}
+                    <div class="review-item-card">
+                        <div class="review-item-header">
+                            <div class="user-avatar-info">
+                                <div class="avatar-circle">{{ rev['user_name'][0] | upper }}</div>
+                                <div>
+                                    <strong>{{ rev['user_name'] }}</strong>
+                                    <span class="verified-buyer-tag"><i class="fa-solid fa-circle-check"></i> Verified Buyer</span>
+                                </div>
+                            </div>
+                            <span class="review-date">{{ rev['created_at'] }}</span>
+                        </div>
+                        <div class="stars-row">
+                            {% for i in range(rev['rating']) %}<i class="fa-solid fa-star"></i>{% endfor %}
+                        </div>
+                        <p class="comment-text">{{ rev['comment'] }}</p>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="no-reviews-msg">No customer reviews yet. Be the first to share your review!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+<script>
+function switchImage(src, element) {
+    document.getElementById('mainDisplayImg').src = src;
+    var thumbs = document.querySelectorAll('.thumb-box');
+    thumbs.forEach(function(t) {
+        t.classList.remove('active');
+    });
+    element.classList.add('active');
+}
+</script>
+
+<footer class="pro-footer-elevation">
+    <div class="footer-top-grid">
+        <div class="footer-brand-col">
+            <div class="footer-logo">🛒 TeluguPeopleStore</div>
+            <p class="brand-sub">Your trusted online destination for authentic regional products, fresh pickles, sweets, and everyday essentials delivered directly to your home.</p>
+            <div class="footer-social-links">
+                <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+
+        <div class="footer-links-col">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="/"><i class="fa-solid fa-chevron-right"></i> Home</a></li>
+                <li><a href="/categories"><i class="fa-solid fa-chevron-right"></i> Categories</a></li>
+                <li><a href="/offers"><i class="fa-solid fa-chevron-right"></i> Special Offers</a></li>
+                <li><a href="/cart"><i class="fa-solid fa-chevron-right"></i> Shopping Cart</a></li>
+                <li><a href="/my_orders"><i class="fa-solid fa-chevron-right"></i> My Orders</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-contact-col">
+            <h3>Customer Support</h3>
+            <p><i class="fa-solid fa-phone text-green"></i> <b>{{ cc_phone }}</b></p>
+            <p><i class="fa-brands fa-whatsapp text-green"></i> <b>{{ cc_whatsapp }}</b></p>
+            <p><i class="fa-solid fa-envelope text-blue"></i> {{ cc_email }}</p>
+            <p><i class="fa-solid fa-location-dot text-red"></i> {{ cc_address }}</p>
+        </div>
+
+        <div class="footer-designer-col">
+            <div class="designer-card-elevation">
+                <div class="sparkle-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <span class="des-label">Website Designed & Developed By</span>
+                <h2 class="designer-name">Kowshik</h2>
+                <div class="rk-uni-badge">
+                    <i class="fa-solid fa-graduation-cap"></i> RK University
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+        <div class="copy-text">© 2026 <b>TeluguPeopleStore</b>. All Rights Reserved.</div>
+        <div class="footer-credit-pill">
+            Crafted with <i class="fa-solid fa-heart text-red"></i> by <b>Kowshik (RK University)</b>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

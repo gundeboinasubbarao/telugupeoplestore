@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Product - Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body admin-body">
+
+<nav class="navbar pro-nav admin-nav">
+    <div class="logo">
+        <a href="/dashboard" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore Admin</a>
+    </div>
+    <div class="menu">
+        <a href="/dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="/manage_products"><i class="fa-solid fa-boxes-stacked"></i> Products</a>
+        <a href="/"><i class="fa-solid fa-globe"></i> Website</a>
+        <a href="/admin_logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+</nav>
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1>➕ Add New Product</h1>
+        <p>Add product details, set category, write full description, and upload up to 4 high-quality photos.</p>
+    </div>
+
+    {% if error %}
+    <div class="admin-alert error">
+        <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="admin-card-box">
+        <form method="POST" action="/add_product" enctype="multipart/form-data" class="admin-form">
+            <div class="form-group">
+                <label for="name"><i class="fa-solid fa-tag"></i> Product Name <span class="req">*</span></label>
+                <input type="text" id="name" name="name" placeholder="e.g. Traditional Mango Avakaya Pickle" required>
+            </div>
+
+            <div class="form-row-3" style="display:flex; gap:15px; flex-wrap:wrap;">
+                <div class="form-group" style="flex:1; min-width:180px;">
+                    <label for="original_price"><i class="fa-solid fa-tag"></i> Before Price (MRP ₹)</label>
+                    <input type="number" id="original_price" name="original_price" placeholder="e.g. 300 (MRP Price)">
+                </div>
+
+                <div class="form-group" style="flex:1; min-width:180px;">
+                    <label for="price"><i class="fa-solid fa-indian-rupee-sign"></i> Present Offer Price (₹) <span class="req">*</span></label>
+                    <input type="number" id="price" name="price" placeholder="e.g. 250 (Selling Price)" required min="1">
+                </div>
+
+                <div class="form-group" style="flex:1; min-width:180px;">
+                    <label for="delivery_charge"><i class="fa-solid fa-truck"></i> Delivery Charge (₹)</label>
+                    <input type="number" id="delivery_charge" name="delivery_charge" placeholder="0 for Free Delivery" value="0" min="0">
+                </div>
+            </div>
+
+            <div class="form-group" style="background:#fff7ed; padding:14px; border-radius:12px; border:1px solid #ffedd5; margin-bottom:15px;">
+                <label style="cursor:pointer; display:flex; align-items:center; gap:10px; font-weight:800; color:#ea580c; font-size:14px;">
+                    <input type="checkbox" name="is_offer" value="1" style="width:20px; height:20px; accent-color:#ea580c;">
+                    🔥 Highlight Product as Special Offer Deal (Display on Offers Page)
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label for="category"><i class="fa-solid fa-layer-group"></i> Select Category <span class="req">*</span></label>
+                <select name="category" id="category" class="admin-select" required>
+                    <option value="">-- Select Store Category --</option>
+                    {% if categories %}
+                        {% for cat in categories %}
+                            <option value="{{ cat['name'] }}" {% if selected_category == cat['name'] %}selected{% endif %}>
+                                {{ cat['icon'] }} {{ cat['name'] }}
+                            </option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description"><i class="fa-solid fa-align-left"></i> Product Description <span class="req">*</span></label>
+                <textarea id="description" name="description" rows="5" placeholder="Write detailed product description, ingredients, taste profile, usage, and storage instructions..." required></textarea>
+            </div>
+
+            <!-- Multi Image Upload Box (Up to 4 Images) -->
+            <div class="form-group">
+                <label><i class="fa-solid fa-images"></i> Product Photo Gallery (Upload up to 4 Photos)</label>
+                <div class="multi-img-grid">
+                    <div class="img-upload-field">
+                        <span class="field-lbl">1. Primary Photo <span class="req">*</span></span>
+                        <input type="file" name="image" accept="image/*" required>
+                    </div>
+                    <div class="img-upload-field">
+                        <span class="field-lbl">2. Photo 2 (Optional)</span>
+                        <input type="file" name="image2" accept="image/*">
+                    </div>
+                    <div class="img-upload-field">
+                        <span class="field-lbl">3. Photo 3 (Optional)</span>
+                        <input type="file" name="image3" accept="image/*">
+                    </div>
+                    <div class="img-upload-field">
+                        <span class="field-lbl">4. Photo 4 (Optional)</span>
+                        <input type="file" name="image4" accept="image/*">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="admin-btn primary">
+                <i class="fa-solid fa-circle-plus"></i> Save Product
+            </button>
+        </form>
+    </div>
+</div>
+
+</body>
+</html>

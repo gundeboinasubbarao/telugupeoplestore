@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Account - TeluguPeopleStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body">
+
+<nav class="navbar pro-nav">
+    <div class="logo">
+        <a href="/" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore</a>
+    </div>
+    <div class="menu">
+        <a href="/"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="/categories"><i class="fa-solid fa-layer-group"></i> Categories</a>
+        <a href="/offers"><i class="fa-solid fa-fire text-orange"></i> Offers</a>
+        <a href="/login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+    </div>
+</nav>
+
+<div class="auth-split-wrapper">
+    <!-- Left Hero Showcase Pane -->
+    <div class="auth-hero-pane">
+        <div class="auth-hero-badge"><i class="fa-solid fa-user-plus"></i> NEW REGISTRATION</div>
+        <h1>Join the Authentic <br><span>TeluguPeopleStore</span></h1>
+        <p class="auth-hero-desc">Create your free customer account to enjoy regional delicacies, fast doorstep shipping, and direct UPI payments.</p>
+
+        <div class="auth-features-list">
+            <div class="auth-feature-item">
+                <div class="feat-icon"><i class="fa-solid fa-shield-check"></i></div>
+                <div>
+                    <h4>Admin Verified Account Security</h4>
+                    <p>Accounts are verified for customer safety & authentic access</p>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <div class="feat-icon"><i class="fa-solid fa-tags"></i></div>
+                <div>
+                    <h4>Exclusive Discounts & Offers Access</h4>
+                    <p>Unlock flash deals and special category rates</p>
+                </div>
+            </div>
+            <div class="auth-feature-item">
+                <div class="feat-icon"><i class="fa-solid fa-boxes-packing"></i></div>
+                <div>
+                    <h4>Seamless Order & Return Tracking</h4>
+                    <p>4-step live fulfillment and return status updates</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-trust-pill">
+            <i class="fa-solid fa-shield-halved text-green"></i> Protected Customer Database & Encrypted Passwords
+        </div>
+    </div>
+
+    <!-- Right Form Pane -->
+    <div class="auth-form-pane">
+        <div class="auth-card-pro">
+            <div class="auth-card-header">
+                <div class="auth-icon-circle"><i class="fa-solid fa-user-plus"></i></div>
+                <h2>Create Account</h2>
+                <p>Register your details below to get started</p>
+            </div>
+
+            {% if error %}
+            <div class="product-alert" style="background:#fee2e2; color:#b91c1c; border:1px solid #fca5a5; margin-bottom: 20px; font-size: 13.5px; border-radius: 12px;">
+                <i class="fa-solid fa-triangle-exclamation"></i> {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="POST" class="pro-auth-form">
+                <div class="form-group-pro">
+                    <label for="fullname"><i class="fa-solid fa-user"></i> Full Name <span class="req">*</span></label>
+                    <div class="input-wrap-icon">
+                        <i class="fa-solid fa-id-card input-icon"></i>
+                        <input type="text" id="fullname" name="fullname" placeholder="Enter your full name" required>
+                    </div>
+                </div>
+
+                <div class="form-group-pro">
+                    <label for="email"><i class="fa-solid fa-envelope"></i> Email Address <span class="req">*</span></label>
+                    <div class="input-wrap-icon">
+                        <i class="fa-solid fa-at input-icon"></i>
+                        <input type="email" id="email" name="email" placeholder="name@example.com" required>
+                    </div>
+                </div>
+
+                <div class="form-group-pro">
+                    <label for="phone"><i class="fa-solid fa-phone"></i> Mobile Phone Number <span class="req">*</span></label>
+                    <div class="input-wrap-icon">
+                        <i class="fa-solid fa-mobile-screen input-icon"></i>
+                        <input type="tel" id="phone" name="phone" placeholder="10-digit mobile number" required>
+                    </div>
+                </div>
+
+                <div class="form-group-pro">
+                    <label for="password"><i class="fa-solid fa-lock"></i> Password <span class="req">*</span></label>
+                    <div class="input-wrap-icon">
+                        <i class="fa-solid fa-key input-icon"></i>
+                        <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+                        <i class="fa-solid fa-eye toggle-pass" onclick="togglePassVisibility('password', this)"></i>
+                    </div>
+                </div>
+
+                <div class="approval-notice-box" style="background:#eff6ff; border:1px solid #bfdbfe; padding:12px 14px; border-radius:12px; font-size:12.5px; color:#1e40af; margin-bottom:20px; display:flex; gap:10px; align-items:center;">
+                    <i class="fa-solid fa-shield-halved" style="font-size:18px;"></i>
+                    <div><b>Admin Approval Notice:</b> Newly created accounts undergo quick Admin approval before first login activation.</div>
+                </div>
+
+                <button type="submit" class="btn-auth-submit">
+                    <i class="fa-solid fa-user-check"></i> Complete Registration & Submit
+                </button>
+            </form>
+
+            <div class="auth-divider"><span>ALREADY REGISTERED?</span></div>
+
+            <div class="auth-secondary-action">
+                <p>Already have an approved customer account?</p>
+                <a href="/login" class="btn-secondary-link"><i class="fa-solid fa-right-to-bracket"></i> Log In to Existing Account</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer class="pro-footer-elevation">
+    <div class="footer-top-grid">
+        <div class="footer-brand-col">
+            <div class="footer-logo">🛒 TeluguPeopleStore</div>
+            <p class="brand-sub">Your trusted online destination for authentic regional products, fresh pickles, sweets, and everyday essentials delivered directly to your home.</p>
+            <div class="footer-social-links">
+                <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+
+        <div class="footer-links-col">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="/"><i class="fa-solid fa-chevron-right"></i> Home</a></li>
+                <li><a href="/categories"><i class="fa-solid fa-chevron-right"></i> Categories</a></li>
+                <li><a href="/offers"><i class="fa-solid fa-chevron-right"></i> Special Offers</a></li>
+                <li><a href="/cart"><i class="fa-solid fa-chevron-right"></i> Shopping Cart</a></li>
+                <li><a href="/my_orders"><i class="fa-solid fa-chevron-right"></i> My Orders</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-contact-col">
+            <h3>Customer Support</h3>
+            <p><i class="fa-solid fa-phone text-green"></i> <b>{{ cc_phone }}</b></p>
+            <p><i class="fa-brands fa-whatsapp text-green"></i> <b>{{ cc_whatsapp }}</b></p>
+            <p><i class="fa-solid fa-envelope text-blue"></i> {{ cc_email }}</p>
+            <p><i class="fa-solid fa-location-dot text-red"></i> {{ cc_address }}</p>
+        </div>
+
+        <div class="footer-designer-col">
+            <div class="designer-card-elevation">
+                <div class="sparkle-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <span class="des-label">Website Designed & Developed By</span>
+                <h2 class="designer-name">Kowshik</h2>
+                <div class="rk-uni-badge">
+                    <i class="fa-solid fa-graduation-cap"></i> RK University
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+        <div class="copy-text">© 2026 <b>TeluguPeopleStore</b>. All Rights Reserved.</div>
+        <div class="footer-credit-pill">
+            Crafted with <i class="fa-solid fa-heart text-red"></i> by <b>Kowshik (RK University)</b>
+        </div>
+    </div>
+</footer>
+
+<script>
+function togglePassVisibility(id, iconEl) {
+    var input = document.getElementById(id);
+    if (input.type === "password") {
+        input.type = "text";
+        iconEl.classList.remove("fa-eye");
+        iconEl.classList.add("fa-eye-slash");
+    } else {
+        input.type = "password";
+        iconEl.classList.remove("fa-eye-slash");
+        iconEl.classList.add("fa-eye");
+    }
+}
+</script>
+
+</body>
+</html>

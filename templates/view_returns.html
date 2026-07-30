@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Return & Refund Requests - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body admin-body">
+
+<nav class="navbar pro-nav admin-nav">
+    <div class="logo">
+        <a href="/dashboard" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore Admin</a>
+    </div>
+    <div class="menu">
+        <a href="/dashboard"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+        <a href="/view_orders"><i class="fa-solid fa-cart-flatbed"></i> View Orders</a>
+        <a href="/"><i class="fa-solid fa-globe"></i> Website</a>
+        <a href="/admin_logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+</nav>
+
+<div class="admin-container wide">
+    <div class="admin-header">
+        <h1>🔄 Customer Return & Refund Requests</h1>
+        <p>Review return requests, schedule pickup, inspect returned items, and process customer refunds.</p>
+    </div>
+
+    {% if returns_list %}
+    <div class="admin-card-box">
+        <div class="table-responsive">
+            <table class="pro-admin-table">
+                <thead>
+                    <tr>
+                        <th>Req ID & Order</th>
+                        <th>Product Details</th>
+                        <th>Customer Contact</th>
+                        <th>Return Reason</th>
+                        <th>Request Date</th>
+                        <th>Return & Refund Status</th>
+                        <th>Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ret in returns_list %}
+                    <tr>
+                        <td>
+                            <strong class="order-id-badge">#RET-{{ ret['id'] }}</strong>
+                            {% if ret['order_id'] %}
+                            <div style="font-size:12px; color:#64748b; margin-top:4px;">Order #{{ ret['order_id'] }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <img src="{{ url_for('static', filename='images/' + ret['product_image']) }}" alt="Product" class="proof-thumb">
+                                <div>
+                                    <strong>{{ ret['product_name'] }}</strong>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div><b>{{ ret['customer_name'] }}</b></div>
+                            <div style="font-size: 13px; color: #64748b;"><i class="fa-solid fa-phone"></i> {{ ret['phone'] or 'N/A' }}</div>
+                        </td>
+                        <td style="max-width: 240px; word-break: break-word;">
+                            <span class="reason-badge"><i class="fa-solid fa-quote-left"></i> {{ ret['reason'] }}</span>
+                        </td>
+                        <td style="font-size: 13px; color: #64748b;">{{ ret['created_at'] }}</td>
+                        <td>
+                            {% if ret['status'] == 'Refund Completed' %}
+                            <span class="status-pill approved"><i class="fa-solid fa-sack-dollar"></i> Refund Completed</span>
+                            {% elif ret['status'] == 'Approved & Pickup Scheduled' %}
+                            <span class="status-pill pending" style="background:#e0f2fe; color:#0369a1;"><i class="fa-solid fa-truck"></i> Pickup Scheduled</span>
+                            {% elif ret['status'] == 'Item Inspected' %}
+                            <span class="status-pill pending" style="background:#e0e7ff; color:#4338ca;"><i class="fa-solid fa-magnifying-glass"></i> Item Inspected</span>
+                            {% elif ret['status'] == 'Rejected' %}
+                            <span class="status-pill rejected"><i class="fa-solid fa-xmark"></i> Return Rejected</span>
+                            {% else %}
+                            <span class="status-pill pending"><i class="fa-solid fa-clock"></i> Pending Review</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form action="/update_return_status/{{ ret['id'] }}" method="POST" style="display: flex; gap: 6px; align-items: center;">
+                                <select name="status" class="admin-select-sm" style="padding: 6px 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-size: 13px; font-weight: bold;">
+                                    <option value="Pending" {% if ret['status'] == 'Pending' %}selected{% endif %}>🟡 Pending Review</option>
+                                    <option value="Approved & Pickup Scheduled" {% if ret['status'] == 'Approved & Pickup Scheduled' %}selected{% endif %}>🚚 Approved & Pickup Scheduled</option>
+                                    <option value="Item Inspected" {% if ret['status'] == 'Item Inspected' %}selected{% endif %}>🔍 Item Inspected</option>
+                                    <option value="Refund Completed" {% if ret['status'] == 'Refund Completed' %}selected{% endif %}>💰 Refund Completed</option>
+                                    <option value="Rejected" {% if ret['status'] == 'Rejected' %}selected{% endif %}>❌ Rejected</option>
+                                </select>
+                                <button type="submit" class="btn-save-sm"><i class="fa-solid fa-check"></i> Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="admin-card-box text-center p-50">
+        <i class="fa-solid fa-rotate-left" style="font-size: 48px; color: #ccc; margin-bottom: 15px;"></i>
+        <h2>No Return Requests Submitted Yet</h2>
+        <p>Return and refund requests submitted by customers will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+
+</body>
+</html>

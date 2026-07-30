@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Categories - TeluguPeopleStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="pro-body">
+
+<nav class="navbar pro-nav">
+    <div class="logo">
+        <a href="/" style="color:white; text-decoration:none;">🛒 TeluguPeopleStore</a>
+    </div>
+    <div class="menu">
+        <a href="/"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="/categories" class="active"><i class="fa-solid fa-layer-group"></i> Categories</a>
+        <a href="/offers"><i class="fa-solid fa-fire text-orange"></i> Offers</a>
+        <a href="/cart"><i class="fa-solid fa-cart-shopping"></i> Cart ({{ cart_count }})</a>
+        <a href="/my_orders"><i class="fa-solid fa-box"></i> My Orders</a>
+        {% if username %}
+            <a href="/account"><i class="fa-solid fa-user"></i> {{ username }}</a>
+            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        {% else %}
+            <a href="/login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="categories-page-wrapper" style="max-width: 1200px; margin: 35px auto; padding: 0 20px;">
+    
+    {% if not selected_category %}
+        <!-- Category Directory View (Only Categories & Minimum Purchase Rates Shown) -->
+        <div class="categories-header-card" style="background: white; border-radius: 20px; padding: 30px; border: 1px solid #e2e8f0; box-shadow: 0 4px 25px rgba(0,0,0,0.04); margin-bottom: 30px;">
+            <h1 style="font-size: 28px; font-weight: 800; color: #0f172a; margin-bottom: 6px;"><i class="fa-solid fa-layer-group text-green"></i> Store Categories & Minimum Purchase Limits</h1>
+            <p style="font-size: 15px; color: #64748b;">Select a category below to explore items. Minimum order thresholds are specified per category.</p>
+        </div>
+
+        <div class="categories-directory-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px;">
+            {% if categories %}
+                {% for cat in categories %}
+                <div class="cat-directory-card" style="background: white; border-radius: 20px; padding: 25px; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0,0,0,0.04); display: flex; flex-direction: column; transition: all 0.3s ease;">
+                    <div style="font-size: 45px; margin-bottom: 12px;">{{ cat['icon'] }}</div>
+                    <h2 style="font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 8px;">{{ cat['name'] }}</h2>
+                    <span style="font-size: 13px; color: #64748b; margin-bottom: 16px;"><i class="fa-solid fa-boxes-stacked"></i> {{ cat['product_count'] }} Products Available</span>
+
+                    <!-- Minimum Order Rate Badge -->
+                    <div class="min-rate-box" style="background: {% if cat['min_order_amount'] > 0 %}#fff7ed{% else %}#f0fdf4{% endif %}; border: 1px solid {% if cat['min_order_amount'] > 0 %}#ffedd5{% else %}#bbf7d0{% endif %}; padding: 12px 14px; border-radius: 12px; margin-bottom: 20px;">
+                        <span style="font-size: 11px; font-weight: 700; color: #64748b; display: block; text-transform: uppercase;">Minimum Purchase Limit:</span>
+                        {% if cat['min_order_amount'] > 0 %}
+                        <strong style="font-size: 17px; color: #ea580c;"><i class="fa-solid fa-tags"></i> ₹{{ cat['min_order_amount'] }} Minimum Order</strong>
+                        {% else %}
+                        <strong style="font-size: 15px; color: #16a34a;"><i class="fa-solid fa-circle-check"></i> No Minimum Limit (Order Any Amount)</strong>
+                        {% endif %}
+                    </div>
+
+                    <a href="/categories?category={{ cat['name'] }}" class="btn-action-lg cart-btn" style="text-decoration: none; margin-top: auto; font-size: 15px; padding: 12px;">
+                        Explore {{ cat['name'] }} <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: #94a3b8;">No categories available.</p>
+            {% endif %}
+        </div>
+
+    {% else %}
+        <!-- Products View for Selected Category -->
+        <div class="breadcrumbs-bar" style="margin-bottom: 20px;">
+            <a href="/categories"><i class="fa-solid fa-layer-group"></i> All Categories</a>
+            <i class="fa-solid fa-chevron-right sep"></i>
+            <span>{{ selected_category }}</span>
+        </div>
+
+        <div class="selected-cat-header" style="background: white; border-radius: 20px; padding: 30px; border: 1px solid #e2e8f0; box-shadow: 0 4px 25px rgba(0,0,0,0.04); margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+            <div>
+                <div style="font-size: 36px; margin-bottom: 6px;">{{ selected_cat_info['icon'] if selected_cat_info else '📂' }}</div>
+                <h1 style="font-size: 28px; font-weight: 800; color: #0f172a; margin-bottom: 4px;">{{ selected_category }}</h1>
+                <p style="font-size: 14.5px; color: #64748b;">Showing {{ products|length }} items in {{ selected_category }}</p>
+            </div>
+
+            <!-- Minimum Rate Badge for Selected Category -->
+            <div style="background: {% if selected_cat_info and selected_cat_info['min_order_amount'] > 0 %}#fff7ed{% else %}#f0fdf4{% endif %}; border: 1.5px solid {% if selected_cat_info and selected_cat_info['min_order_amount'] > 0 %}#ffedd5{% else %}#bbf7d0{% endif %}; padding: 16px 22px; border-radius: 16px;">
+                <span style="font-size: 12px; font-weight: 700; color: #64748b; display: block;">Category Order Limit:</span>
+                {% if selected_cat_info and selected_cat_info['min_order_amount'] > 0 %}
+                <strong style="font-size: 20px; color: #ea580c;"><i class="fa-solid fa-tags"></i> Min Order: ₹{{ selected_cat_info['min_order_amount'] }}</strong>
+                {% else %}
+                <strong style="font-size: 17px; color: #16a34a;"><i class="fa-solid fa-circle-check"></i> No Minimum Limit</strong>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Products Grid for Selected Category -->
+        {% if products %}
+        <div class="products-grid">
+            {% for product in products %}
+            <div class="card product-card-pro">
+                <a href="/product/{{ product['id'] }}">
+                    <img src="{{ url_for('static', filename='images/' + product['image']) }}" alt="{{ product['name'] }}" class="product-img">
+                </a>
+                
+                <div class="card-content" style="padding: 15px;">
+                    <span class="category-badge" style="margin-bottom: 8px;">🏷️ {{ product['category'] }}</span>
+
+                    <h3 style="font-size: 16px; font-weight: 800; margin-bottom: 8px;">
+                        <a href="/product/{{ product['id'] }}" style="text-decoration:none; color:#0f172a;">
+                            {{ product['name'] }}
+                        </a>
+                    </h3>
+
+                    <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px;">
+                        <span class="price" style="font-size: 22px; font-weight: 800; color: #0a7d32;">₹{{ product['price'] }}</span>
+                        {% if product['original_price'] and product['original_price'] > product['price'] %}
+                        <span style="font-size: 14px; color: #94a3b8; text-decoration: line-through;">₹{{ product['original_price'] }}</span>
+                        {% endif %}
+                    </div>
+
+                    <a href="/add_to_cart/{{ product['id'] }}" class="btn-action-lg cart-btn" style="text-decoration: none; width: 100%; text-align: center; font-size: 14px; padding: 10px;">
+                        <i class="fa-solid fa-cart-plus"></i> Add To Cart
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-orders-card text-center p-60">
+            <i class="fa-solid fa-box-open" style="font-size: 48px; color: #cbd5e1; margin-bottom: 15px;"></i>
+            <h2>No Products Found in {{ selected_category }}</h2>
+            <p>Check back soon for new inventory in this category.</p>
+            <a href="/categories" class="shop-now-btn-lg"><i class="fa-solid fa-layer-group"></i> Back to All Categories</a>
+        </div>
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+<footer class="pro-footer-elevation">
+    <div class="footer-top-grid">
+        <div class="footer-brand-col">
+            <div class="footer-logo">🛒 TeluguPeopleStore</div>
+            <p class="brand-sub">Your trusted online destination for authentic regional products, fresh pickles, sweets, and everyday essentials delivered directly to your home.</p>
+            <div class="footer-social-links">
+                <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
+                <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#"><i class="fa-brands fa-facebook"></i></a>
+                <a href="#"><i class="fa-brands fa-youtube"></i></a>
+            </div>
+        </div>
+
+        <div class="footer-links-col">
+            <h3>Quick Links</h3>
+            <ul>
+                <li><a href="/"><i class="fa-solid fa-chevron-right"></i> Home</a></li>
+                <li><a href="/categories"><i class="fa-solid fa-chevron-right"></i> Categories</a></li>
+                <li><a href="/offers"><i class="fa-solid fa-chevron-right"></i> Special Offers</a></li>
+                <li><a href="/cart"><i class="fa-solid fa-chevron-right"></i> Shopping Cart</a></li>
+                <li><a href="/my_orders"><i class="fa-solid fa-chevron-right"></i> My Orders</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-contact-col">
+            <h3>Customer Support</h3>
+            <p><i class="fa-solid fa-phone text-green"></i> <b>{{ cc_phone }}</b></p>
+            <p><i class="fa-brands fa-whatsapp text-green"></i> <b>{{ cc_whatsapp }}</b></p>
+            <p><i class="fa-solid fa-envelope text-blue"></i> {{ cc_email }}</p>
+            <p><i class="fa-solid fa-location-dot text-red"></i> {{ cc_address }}</p>
+        </div>
+
+        <div class="footer-designer-col">
+            <div class="designer-card-elevation">
+                <div class="sparkle-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                <span class="des-label">Website Designed & Developed By</span>
+                <h2 class="designer-name">Kowshik</h2>
+                <div class="rk-uni-badge">
+                    <i class="fa-solid fa-graduation-cap"></i> RK University
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom-bar">
+        <div class="copy-text">© 2026 <b>TeluguPeopleStore</b>. All Rights Reserved.</div>
+        <div class="footer-credit-pill">
+            Crafted with <i class="fa-solid fa-heart text-red"></i> by <b>Kowshik (RK University)</b>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
