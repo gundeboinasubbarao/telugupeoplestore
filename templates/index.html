@@ -3,227 +3,358 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TeluguPeopleStore - Premium Online Superstore</title>
+    <title>TeluguPeopleStore - Online Superstore</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* Flipkart App Top Sky-Blue Header */
+        .fk-app-header-container {
+            background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 45%, #e0f2fe 80%, #f8fafc 100%);
+            padding: 12px 14px 4px 14px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Top Brand Pills Row */
+        .fk-brand-pills-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+        }
+        .fk-brand-pills-row::-webkit-scrollbar { display: none; }
+
+        .fk-brand-pill {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 800;
+            color: #0f172a;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .fk-brand-pill.primary {
+            background: #facc15;
+            color: #0f172a;
+        }
+
+        /* Location Row */
+        .fk-location-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #0f172a;
+            font-weight: 700;
+        }
+
+        .fk-loc-text {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Search Pill Bar */
+        .fk-search-pill-bar {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border: 1px solid #bae6fd;
+            margin-bottom: 10px;
+        }
+
+        .fk-search-pill-bar input {
+            border: none;
+            outline: none;
+            flex: 1;
+            font-size: 13.5px;
+            font-family: inherit;
+            background: transparent;
+        }
+
+        .fk-search-pill-bar i {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        /* Horizontal Category Tabs Bar */
+        .fk-tabs-bar {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            scrollbar-width: none;
+        }
+        .fk-tabs-bar::-webkit-scrollbar { display: none; }
+
+        .fk-tab-item {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #334155;
+            text-decoration: none;
+            white-space: nowrap;
+            padding-bottom: 4px;
+            position: relative;
+        }
+
+        .fk-tab-item.active {
+            color: #0284c7;
+            font-weight: 800;
+            border-bottom: 2.5px solid #0284c7;
+        }
+
+        /* Main Content Container */
+        .fk-main-body {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 12px 14px 80px 14px;
+            box-sizing: border-box;
+        }
+
+        /* Suggested For You Header */
+        .fk-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0 12px 0;
+        }
+
+        .fk-section-header h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+        }
+
+        .fk-arrow-btn {
+            width: 28px;
+            height: 28px;
+            background: #0f172a;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            text-decoration: none;
+        }
+
+        /* Flipkart Product Grid (3-Column / 2-Column Clean Cards) */
+        .fk-products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .fk-products-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+        }
+
+        .fk-product-card {
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .fk-img-box {
+            width: 100%;
+            height: 110px;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .fk-img-box img {
+            width: 90%;
+            height: 90%;
+            object-fit: contain;
+        }
+
+        .fk-card-details {
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .fk-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            line-height: 1.25;
+            height: 28px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .fk-price-line {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            margin-top: 2px;
+        }
+
+        .fk-orig-p {
+            font-size: 10px;
+            color: #94a3b8;
+            text-decoration: line-through;
+        }
+
+        .fk-sell-p {
+            font-size: 13px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .fk-blue-deal-tag {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #1d4ed8;
+            margin-top: 2px;
+        }
+
+        /* Desktop Nav Bar for Big Screens */
+        @media (min-width: 769px) {
+            .fk-main-body {
+                max-width: 1200px;
+            }
+            .fk-products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                gap: 16px;
+            }
+            .fk-img-box {
+                height: 160px;
+            }
+        }
+    </style>
 </head>
-<body class="pro-body">
+<body>
 
-<nav class="navbar pro-nav">
-    <div class="mobile-app-header-strip">
-        <div class="loc-pill">
-            <i class="fa-solid fa-bolt text-green"></i> <b>Express Delivery</b> to <span>Andhra & Telangana ▾</span>
+<!-- Flipkart App Sky-Blue Header -->
+<div class="fk-app-header-container">
+    <!-- Top Pills Row -->
+    <div class="fk-brand-pills-row">
+        <a href="/" class="fk-brand-pill primary"><i class="fa-solid fa-cart-shopping"></i> TeluguPeopleStore</a>
+        <a href="/categories" class="fk-brand-pill"><i class="fa-solid fa-bolt text-green"></i> Minutes 15m</a>
+        <a href="/offers" class="fk-brand-pill"><i class="fa-solid fa-fire text-orange"></i> Offers</a>
+        <a href="/categories" class="fk-brand-pill"><i class="fa-solid fa-tags text-blue"></i> Value 365</a>
+    </div>
+
+    <!-- Location Bar -->
+    <div class="fk-location-row">
+        <div class="fk-loc-text">
+            <i class="fa-solid fa-location-dot text-red"></i>
+            <span>RK University Main Campus, Near... ▾</span>
         </div>
-        {% if username %}
-        <a href="/account" class="mobile-user-link"><i class="fa-solid fa-user"></i> {{ username }}</a>
-        {% else %}
-        <a href="/login" class="mobile-user-link"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
-        {% endif %}
+        <div style="display:flex; gap:10px; align-items:center;">
+            <i class="fa-solid fa-ticket text-purple"></i>
+            <span style="background:#fef08a; color:#854d0e; padding:2px 8px; border-radius:10px; font-size:11px;"><i class="fa-solid fa-bolt text-yellow"></i> 0</span>
+        </div>
     </div>
 
-    <div class="logo">
-        <a href="/" style="color:white; text-decoration:none;">
-            🛒 TeluguPeopleStore
-        </a>
-    </div>
-
-    <form class="search" action="/" method="GET">
-        <input
-            type="text"
-            name="search"
-            value="{{ request.args.get('search','') }}"
-            placeholder="🔍 Search Avakaya pickle, sweets, spices...">
-        <button type="submit">
-            <i class="fa-solid fa-magnifying-glass"></i> Search
-        </button>
+    <!-- Search Bar with Camera & Mic -->
+    <form action="/" method="GET" class="fk-search-pill-bar">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" name="search" value="{{ request.args.get('search','') }}" placeholder="Search pickles, sweets, groceries...">
+        <i class="fa-solid fa-camera"></i>
+        <i class="fa-solid fa-microphone"></i>
     </form>
 
-    <div class="menu">
-        <a href="/" class="active"><i class="fa-solid fa-house"></i> Home</a>
-        <a href="/categories"><i class="fa-solid fa-layer-group"></i> Categories</a>
-        <a href="/offers"><i class="fa-solid fa-fire text-orange"></i> Offers</a>
-        <a href="/cart"><i class="fa-solid fa-cart-shopping"></i> Cart ({{ cart_count }})</a>
-        <a href="/my_orders"><i class="fa-solid fa-box"></i> My Orders</a>
-        {% if username %}
-            <a href="/account"><i class="fa-solid fa-user"></i> {{ username }}</a>
-            <a href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
-        {% else %}
-            <a href="/login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
-            <a href="/admin"><i class="fa-solid fa-user-shield"></i> Admin</a>
-        {% endif %}
-    </div>
-</nav>
-
-<!-- Mobile Quick Category Horizontal Scroll Bar -->
-<div class="mobile-cat-scroll-bar">
-    <a href="/" class="mobile-cat-pill {% if not selected_category %}active{% endif %}">
-        <span class="pill-icon">🌟</span>
-        <span class="pill-title">All Items</span>
-    </a>
-    {% if categories %}
-        {% for cat in categories %}
-        <a href="/categories?category={{ cat['name'] }}" class="mobile-cat-pill {% if selected_category == cat['name'] %}active{% endif %}">
-            <span class="pill-icon">{{ cat['icon'] }}</span>
-            <span class="pill-title">{{ cat['name'] }}</span>
-        </a>
-        {% endfor %}
-    {% endif %}
-</div>
-
-<!-- Flash Deals Compact Horizontal Pill Bar -->
-<div class="flash-deals-pill-bar" style="width: 95%; max-width: 1300px; margin: 15px auto 20px auto; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 8px 15px; display: flex; align-items: center; gap: 12px; overflow-x: auto;">
-    <span class="deals-pill-title" style="font-size: 13px; font-weight: 800; color: #c2410c; white-space: nowrap; display: flex; align-items: center; gap: 6px;">
-        <i class="fa-solid fa-bolt text-yellow"></i> Flash Deals:
-    </span>
-    <div class="deals-pill-scroll" style="display: flex; gap: 10px; overflow-x: auto; white-space: nowrap;">
-        {% if deals %}
-            {% for deal in deals %}
-            <a href="/offers" class="deal-mini-pill" style="background: white; border: 1px solid #ffedd5; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; color: #9a3412; text-decoration: none;">
-                <span>{{ deal['icon'] }} <b>{{ deal['title'] }}</b> - {{ deal['discount'] }}</span>
+    <!-- Horizontal Category Tabs -->
+    <div class="fk-tabs-bar">
+        <a href="/" class="fk-tab-item {% if not selected_category %}active{% endif %}">For You</a>
+        {% if categories %}
+            {% for cat in categories %}
+            <a href="/?category={{ cat['name'] }}" class="fk-tab-item {% if selected_category == cat['name'] %}active{% endif %}">
+                {{ cat['name'] }}
             </a>
             {% endfor %}
-        {% else %}
-            <a href="/offers" class="deal-mini-pill" style="background: white; border: 1px solid #ffedd5; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; color: #9a3412; text-decoration: none;">
-                <span>⚡ <b>Special Mega Sale</b>: Up to 40% OFF on Pickles & Sweets</span>
-            </a>
         {% endif %}
     </div>
 </div>
 
-<!-- Clean Products Grid Section (Only Product Photo, Name, and Price) -->
-<section class="products-section-box" id="products" style="width: 95%; max-width: 1300px; margin: 25px auto;">
-    {% if selected_category %}
-    <div style="display: flex; justify-content: space-between; align-items: center; background: #ecfdf5; border: 1.5px solid #a7f3d0; padding: 12px 18px; border-radius: 14px; margin-bottom: 20px;">
-        <h2 style="color: #047857; margin: 0; font-size: 18px; font-weight: 800;"><i class="fa-solid fa-tag"></i> Category: "{{ selected_category }}"</h2>
-        <a href="/" style="background: #059669; color: white; text-decoration: none; padding: 7px 14px; border-radius: 8px; font-weight: 800; font-size: 13px;"><i class="fa-solid fa-xmark"></i> Show All Products</a>
-    </div>
-    {% else %}
-    <div style="margin-bottom: 20px;">
-        <h2 style="font-size:22px; font-weight:800; color:#0f172a; margin:0;"><i class="fa-solid fa-store text-green"></i> Store Products</h2>
-    </div>
-    {% endif %}
+<!-- Main Body -->
+<div class="fk-main-body">
 
+    <!-- Suggested For You Section Header -->
+    <div class="fk-section-header">
+        <h2>
+            {% if selected_category %}
+            Category: "{{ selected_category }}"
+            {% else %}
+            Suggested For You
+            {% endif %}
+        </h2>
+        <a href="/categories" class="fk-arrow-btn"><i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+
+    <!-- Flipkart Product Grid -->
     {% if products %}
-    <div class="products-grid-clean">
+    <div class="fk-products-grid">
         {% for product in products %}
-        <div class="product-card-clean">
-            <a href="/product/{{ product['id'] if product['id'] else product[0] }}" class="img-link-clean">
-                <img src="{{ url_for('static', filename='images/' + (product['image'] if product['image'] else product[3])) }}" alt="{{ product['name'] if product['name'] else product[1] }}" class="product-img-clean">
-            </a>
-
-            <div class="card-content-clean">
-                <h3 class="product-name-clean">
-                    <a href="/product/{{ product['id'] if product['id'] else product[0] }}">
-                        {{ product['name'] if product['name'] else product[1] }}
-                    </a>
-                </h3>
-
-                <div class="product-price-clean">
-                    ₹{{ product['price'] if product['price'] else product[2] }}
-                </div>
+        {% set orig = product['original_price'] or (product['price'] + 50) %}
+        <a href="/product/{{ product['id'] if product['id'] else product[0] }}" class="fk-product-card">
+            <div class="fk-img-box">
+                <img src="{{ url_for('static', filename='images/' + (product['image'] if product['image'] else product[3])) }}" alt="{{ product['name'] if product['name'] else product[1] }}">
             </div>
-        </div>
+            <div class="fk-card-details">
+                <h3 class="fk-title">{{ product['name'] if product['name'] else product[1] }}</h3>
+                <div class="fk-price-line">
+                    <span class="fk-orig-p">₹{{ orig }}</span>
+                    <span class="fk-sell-p">₹{{ product['price'] if product['price'] else product[2] }}</span>
+                </div>
+                <div class="fk-blue-deal-tag">Buy at ₹{{ product['price'] if product['price'] else product[2] }}</div>
+            </div>
+        </a>
         {% endfor %}
     </div>
     {% else %}
-    <div style="text-align:center; padding:40px 20px; background:white; border-radius:16px; border:1px solid #e2e8f0;">
+    <div style="text-align:center; padding:50px 20px; background:white; border-radius:16px; border:1px solid #e2e8f0;">
         <i class="fa-solid fa-box-open" style="font-size:36px; color:#cbd5e1; margin-bottom:10px;"></i>
-        <h3 style="font-size:17px; font-weight:800; color:#0f172a;">No Products Found</h3>
-        <p style="color:#64748b; margin-bottom:12px; font-size:13px;">Try searching for a different keyword or category.</p>
-        <a href="/" style="background:#059669; color:white; text-decoration:none; padding:8px 18px; border-radius:8px; font-weight:800; font-size:13px;">Browse All Products</a>
+        <h3 style="font-size:16px; font-weight:800; color:#0f172a;">No Products Found</h3>
+        <p style="color:#64748b; font-size:12.5px;">Try searching for a different keyword or category.</p>
+        <a href="/" style="background:#0284c7; color:white; text-decoration:none; padding:8px 18px; border-radius:8px; font-weight:800; font-size:12.5px; display:inline-block; margin-top:10px;">Browse All Products</a>
     </div>
     {% endif %}
-</section>
 
-<!-- Compact Side-by-Side Box: Customer Support & TeluguPeopleStore Info -->
-<section style="width: 95%; max-width: 1300px; margin: 35px auto 25px auto; background: white; border-radius: 18px; padding: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid #e2e8f0;">
-    <div style="display: flex; gap: 25px; flex-wrap: wrap;">
-        <!-- Left Column: Customer Support & Message Form -->
-        <div style="flex: 1; min-width: 280px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 20px; border-radius: 14px;">
-            <span style="background: #059669; color: white; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 800;"><i class="fa-solid fa-headset"></i> 24/7 SUPPORT</span>
-            <h3 style="font-size: 18px; font-weight: 800; margin: 8px 0 6px; color: #0f172a;">Need Help or Have a Question?</h3>
-            <p style="color: #475569; font-size: 12.5px; line-height: 1.5; margin-bottom: 12px;">📞 <b>{{ cc_phone }}</b> &nbsp;|&nbsp; <i class="fa-brands fa-whatsapp text-green"></i> <b>{{ cc_whatsapp }}</b></p>
-            
-            <form action="/send_message" method="POST">
-                <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-                    <input type="text" name="name" placeholder="Your Name" value="{{ username or '' }}" required style="flex:1; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; background:white;">
-                    <input type="text" name="phone" placeholder="Phone" required style="flex:1; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; background:white;">
-                </div>
-                <textarea name="message" placeholder="Type message..." required style="width: 100%; height: 55px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; resize: none; font-size: 12px; margin-bottom: 8px; font-family: inherit; background:white;"></textarea>
-                <button type="submit" style="width: 100%; background: #059669; color: white; border: none; padding: 9px; border-radius: 8px; font-weight: 800; font-size: 12.5px; cursor: pointer;"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
-            </form>
-        </div>
+</div>
 
-        <!-- Right Column: TeluguPeopleStore Info & Quick Details -->
-        <div style="flex: 1; min-width: 280px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0;">🛒 TeluguPeopleStore</h3>
-                <p style="font-size: 12.5px; color: #64748b; line-height: 1.5; margin-bottom: 12px;">Your trusted online destination for authentic regional pickles, sweets, spices, and everyday essentials delivered directly to your home.</p>
-            </div>
-
-            <div style="background: white; border: 1px solid #e2e8f0; padding: 12px 15px; border-radius: 10px;">
-                <div style="font-size: 11px; color: #64748b; font-weight: 700; margin-bottom: 4px;"><i class="fa-solid fa-clock text-green"></i> Operating Timings: <b>{{ cc_timing }}</b></div>
-                <div style="font-size: 11px; color: #64748b; font-weight: 700;"><i class="fa-solid fa-location-dot text-red"></i> Store Location: <b>{{ cc_address }}</b></div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Main High-Elevation Footer -->
-<footer class="pro-footer-elevation">
-    <div class="footer-top-grid">
-        <div class="footer-brand-col">
-            <div class="footer-logo">🛒 TeluguPeopleStore</div>
-            <p class="brand-sub">Your trusted online destination for authentic regional products, fresh pickles, sweets, and everyday essentials delivered directly to your home.</p>
-            <div class="footer-social-links">
-                <a href="#"><i class="fa-brands fa-whatsapp"></i></a>
-                <a href="#"><i class="fa-brands fa-instagram"></i></a>
-                <a href="#"><i class="fa-brands fa-facebook"></i></a>
-                <a href="#"><i class="fa-brands fa-youtube"></i></a>
-            </div>
-        </div>
-
-        <div class="footer-links-col">
-            <h3>Quick Links</h3>
-            <ul>
-                <li><a href="/"><i class="fa-solid fa-chevron-right"></i> Home</a></li>
-                <li><a href="/categories"><i class="fa-solid fa-chevron-right"></i> Categories</a></li>
-                <li><a href="/offers"><i class="fa-solid fa-chevron-right"></i> Special Offers</a></li>
-                <li><a href="/cart"><i class="fa-solid fa-chevron-right"></i> Shopping Cart</a></li>
-                <li><a href="/my_orders"><i class="fa-solid fa-chevron-right"></i> My Orders</a></li>
-            </ul>
-        </div>
-
-        <div class="footer-contact-col">
-            <h3>Customer Support</h3>
-            <p><i class="fa-solid fa-phone text-green"></i> <b>{{ cc_phone }}</b></p>
-            <p><i class="fa-brands fa-whatsapp text-green"></i> <b>{{ cc_whatsapp }}</b></p>
-            <p><i class="fa-solid fa-envelope text-blue"></i> {{ cc_email }}</p>
-            <p><i class="fa-solid fa-location-dot text-red"></i> {{ cc_address }}</p>
-        </div>
-
-        <div class="footer-designer-col">
-            <div class="designer-card-elevation">
-                <div class="sparkle-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
-                <span class="des-label">Website Designed & Developed By</span>
-                <h2 class="designer-name">Kowshik</h2>
-                <div class="rk-uni-badge">
-                    <i class="fa-solid fa-graduation-cap"></i> RK University
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="footer-bottom-bar">
-        <div class="copy-text">© 2026 <b>TeluguPeopleStore</b>. All Rights Reserved.</div>
-        <div class="footer-credit-pill">
-            Crafted with <i class="fa-solid fa-heart text-red"></i> by <b>Kowshik (RK University)</b>
-        </div>
-    </div>
-</footer>
-
-<!-- Mobile App Bottom Navigation Bar -->
+<!-- Fixed Flipkart Bottom Navigation Bar -->
 <div class="mobile-bottom-nav">
     <a href="/" class="mobile-nav-item active">
         <i class="fa-solid fa-house"></i>
@@ -235,7 +366,7 @@
     </a>
     <a href="/offers" class="mobile-nav-item">
         <i class="fa-solid fa-fire text-orange"></i>
-        <span>Offers</span>
+        <span>Top Deals</span>
     </a>
     <a href="/my_orders" class="mobile-nav-item">
         <i class="fa-solid fa-box"></i>
