@@ -4955,3 +4955,134 @@ select{
         border-radius: 8px !important;
     }
 }
+
+/* =========================================================
+   MY ORDERS & MOBILE LINE-BY-LINE PRODUCT LAYOUT FIXES
+   ========================================================= */
+@media (max-width: 768px) {
+    .orders-header-card {
+        flex-direction: column !important;
+        padding: 20px 15px !important;
+        gap: 15px !important;
+        overflow: hidden !important;
+    }
+
+    .orders-summary-pills {
+        width: 100% !important;
+        flex-direction: column !important;
+        gap: 10px !important;
+    }
+
+    .stat-pill {
+        width: 100% !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
+        padding: 12px 15px !important;
+    }
+
+    .stat-pill span.count {
+        font-size: 13px !important;
+        word-break: break-all !important;
+    }
+
+    .shipping-info-banner .info-block strong {
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    .user-order-card-pro {
+        padding: 15px !important;
+        overflow: hidden !important;
+    }
+
+    /* Order Card Header Bar */
+    .order-card-top-bar {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+    }
+
+    /* 5-Step Stepper Timeline Horizontal Scroll on Mobile */
+    .timeline-tracker-container, .return-stepper-box {
+        display: flex !important;
+        overflow-x: auto !important;
+        padding: 15px 10px !important;
+        gap: 12px !important;
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none !important;
+        border-radius: 12px !important;
+    }
+
+    .timeline-tracker-container::-webkit-scrollbar, .return-stepper-box::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    .tracker-step, .r-step {
+        min-width: 75px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .step-label, .r-step span {
+        font-size: 10px !important;
+        text-align: center !important;
+        display: block !important;
+    }
+
+    /* Line-by-Line 1-Item Row Product Cards Layout on Mobile */
+    .products-grid, .products {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+        padding: 10px !important;
+    }
+
+    .product-card-pro, .card {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        padding: 10px !important;
+        gap: 12px !important;
+        border-radius: 14px !important;
+    }
+
+    .product-card-pro a:first-child, .card a:first-child {
+        width: 110px !important;
+        height: 110px !important;
+        flex-shrink: 0 !important;
+        border-radius: 10px !important;
+        overflow: hidden !important;
+        background: #f8fafc !important;
+        position: relative !important;
+    }
+
+    .product-img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: contain !important;
+        padding: 4px !important;
+    }
+
+    .card-content {
+        padding: 0 !important;
+        flex: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+
+    .card-content h3 {
+        font-size: 14px !important;
+        font-weight: 800 !important;
+        height: auto !important;
+        margin-bottom: 6px !important;
+        line-height: 1.3 !important;
+    }
+
+    .price-row-fk {
+        margin-bottom: 8px !important;
+    }
+
+    .btn-action-lg {
+        padding: 8px 10px !important;
+        font-size: 12px !important;
+        border-radius: 8px !important;
+    }
+}
