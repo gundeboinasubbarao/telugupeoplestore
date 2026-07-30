@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Details - TeluguPeopleStore</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f1f5f9;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .flipkart-order-details-wrapper {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            padding-bottom: 80px;
+        }
+
+        .details-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .details-header h1 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-help {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 13.5px;
+            padding: 6px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+        }
+
+        .order-product-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .product-thumb-box {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-thumb-box img {
+            width: 90%;
+            height: 90%;
+            object-fit: contain;
+        }
+
+        .product-info-col h3 {
+            font-size: 15px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0 0 6px 0;
+            line-height: 1.3;
+        }
+
+        .order-id-code {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+            margin-top: 10px;
+            padding: 0 20px;
+        }
+
+        .delivery-status-card {
+            margin: 15px 20px;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            background: #ffffff;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+
+        .status-header-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .status-title-text {
+            font-size: 18px;
+            font-weight: 800;
+            color: #15803d;
+        }
+
+        .check-circle-icon {
+            width: 32px;
+            height: 32px;
+            background: #16a34a;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .policy-subtext {
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .btn-updates {
+            display: block;
+            width: 100%;
+            text-align: center;
+            color: #2563eb;
+            font-weight: 800;
+            font-size: 14.5px;
+            text-decoration: none;
+            padding-top: 12px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .rate-experience-section {
+            padding: 20px;
+        }
+
+        .rate-experience-section h2 {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+            margin: 0 0 15px 0;
+        }
+
+        .rate-option-card {
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+            border-radius: 14px;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            text-decoration: none;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 14.5px;
+        }
+
+        .rate-option-card .left-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .rate-option-card i.icon {
+            font-size: 20px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="flipkart-order-details-wrapper">
+    <!-- Header Bar -->
+    <div class="details-header">
+        <h1>
+            <a href="/my_orders" style="color:#0f172a; text-decoration:none;"><i class="fa-solid fa-arrow-left"></i></a>
+            Order Details
+        </h1>
+        <a href="https://wa.me/{{ cc_whatsapp|replace(' ', '')|replace('+', '') }}?text=Help%20regarding%20Order%20%23{{ order['id'] }}" target="_blank" class="btn-help">Help</a>
+    </div>
+
+    {% if items %}
+        {% for item in items %}
+        <div class="order-product-row">
+            <div class="product-thumb-box">
+                <img src="{{ url_for('static', filename='images/' + item['product_image']) }}" alt="{{ item['product_name'] }}">
+            </div>
+            <div class="product-info-col">
+                <h3>{{ item['product_name'] }}</h3>
+                <span style="font-size:13px; color:#64748b; font-weight:700;">Qty: {{ item['quantity'] }} &nbsp;|&nbsp; ₹{{ item['price'] }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="order-id-code">
+        Order #OD{{ order['id'] }}8150485763265 <i class="fa-regular fa-copy" style="cursor:pointer;" title="Copy Order ID"></i>
+    </div>
+
+    <!-- Delivery Status Card -->
+    <div class="delivery-status-card">
+        <div class="status-header-line">
+            <span class="status-title-text">
+                {% if order['status'] == 'Delivered' %}
+                Delivered, Today
+                {% elif order['status'] == 'Shipped' %}
+                Shipped, In Transit
+                {% elif order['status'] == 'Packed' %}
+                Packed & Ready to Dispatch
+                {% else %}
+                Order Placed, Pending Verification
+                {% endif %}
+            </span>
+            <div class="check-circle-icon"><i class="fa-solid fa-check"></i></div>
+        </div>
+
+        <div class="policy-subtext">
+            <i class="fa-solid fa-circle-info"></i> Return policy valid for 7 days. Tap 'Help' for return related support.
+        </div>
+
+        <a href="/my_orders" class="btn-updates">See all updates</a>
+    </div>
+
+    <!-- Rate Your Experience Section -->
+    <div class="rate-experience-section">
+        <h2>Rate your experience</h2>
+
+        <a href="#" class="rate-option-card">
+            <div class="left-info">
+                <i class="fa-regular fa-thumbs-up icon"></i>
+                <span>Did you find this page helpful?</span>
+            </div>
+            <i class="fa-solid fa-chevron-right text-gray"></i>
+        </a>
+
+        <a href="#" class="rate-option-card">
+            <div class="left-info">
+                <i class="fa-solid fa-truck icon"></i>
+                <span>How was your delivery experience?</span>
+            </div>
+            <i class="fa-solid fa-chevron-right text-gray"></i>
+        </a>
+    </div>
+</div>
+
+<!-- Fixed Bottom Navigation Bar -->
+<div class="mobile-bottom-nav">
+    <a href="/" class="mobile-nav-item">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+    </a>
+    <a href="/categories" class="mobile-nav-item">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Categories</span>
+    </a>
+    <a href="/offers" class="mobile-nav-item">
+        <i class="fa-solid fa-fire text-orange"></i>
+        <span>Offers</span>
+    </a>
+    <a href="/my_orders" class="mobile-nav-item active">
+        <i class="fa-solid fa-box"></i>
+        <span>Orders</span>
+    </a>
+    <a href="/cart" class="mobile-nav-item">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span>Cart</span>
+    </a>
+</div>
+
+</body>
+</html>

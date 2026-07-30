@@ -1131,6 +1131,36 @@ def my_orders():
     )
 
 
+@app.route("/order_details/<int:order_id>")
+@login_required
+def order_details(order_id):
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+    SELECT id, customer_name, phone, address, status, payment_status, payment_method, transaction_id
+    FROM orders
+    WHERE id = ? AND user_id = ?
+    """, (order_id, session["user_id"]))
+    order = cursor.fetchone()
+
+    if not order:
+        conn.close()
+        return redirect(url_for("my_orders"))
+
+    cursor.execute("""
+    SELECT order_items.id, order_items.product_id, order_items.quantity, order_items.price,
+           products.name as product_name, products.image as product_image, products.category
+    FROM order_items
+    JOIN products ON order_items.product_id = products.id
+    WHERE order_items.order_id = ?
+    """, (order_id,))
+    items = cursor.fetchall()
+
+    conn.close()
+    return render_template("order_details.html", order=order, items=items)
+
+
 
 @app.route("/manage_products")
 @admin_required
