@@ -55,7 +55,7 @@
     </div>
 </nav>
 
-<!-- Mobile Quick Category Horizontal Pills Bar -->
+<!-- Mobile Quick Category Horizontal Scroll Bar -->
 <div class="mobile-cat-scroll-bar">
     <a href="/" class="mobile-cat-pill {% if not selected_category %}active{% endif %}">
         <span class="pill-icon">🌟</span>
@@ -71,132 +71,36 @@
     {% endif %}
 </div>
 
-<!-- Hero Top Section with Split Banner & Side Video -->
-<div class="hero-wrapper" style="margin: 20px auto 35px auto;">
-    <div class="hero-split-container">
-        <!-- Left Side: Slide Banner Carousel -->
-        <div class="hero-left-banner">
-            <div class="slider">
-                {% if banners %}
-                    {% for banner in banners %}
-                    <div class="slide">
-                        <img src="{{ url_for('static', filename='banners/' + (banner['image'] if banner['image'] else banner[1])) }}" alt="Slide Banner">
-                    </div>
-                    {% endfor %}
-                {% else %}
-                    <div class="hero-banner-fallback">
-                        <span class="badge-pop" style="background:#f59e0b; color:#78350f; font-size:12px; margin-bottom:8px;"><i class="fa-solid fa-sparkles"></i> AUTHENTIC REGIONAL STORE</span>
-                        <h1>Welcome to TeluguPeopleStore</h1>
-                        <p>Authentic Regional Pickles, Sweets, Spices & Everyday Essentials</p>
-                        <a href="#products"><button class="shop-btn"><i class="fa-solid fa-cart-shopping"></i> Shop Now</button></a>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
-
-        <!-- Right Side: Header Video -->
-        <div class="hero-right-video">
-            <div class="video-card">
-                <span class="video-badge"><i class="fa-solid fa-circle-play text-red"></i> Store Showcase</span>
-                <video autoplay muted loop playsinline controls>
-                    <source src="{{ url_for('static', filename='videos/' + (home_video or 'video.mp4')) }}" type="video/mp4">
-                    Your browser does not support video.
-                </video>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Trust Badges Strip -->
-<div class="trust-badges-strip" style="margin: 30px auto 40px auto;">
-    <div class="trust-badge-card">
-        <div class="trust-icon"><i class="fa-solid fa-truck-fast text-green"></i></div>
-        <div class="trust-text">
-            <h4>Free & Fast Shipping</h4>
-            <p>Direct doorstep dispatch</p>
-        </div>
-    </div>
-    <div class="trust-badge-card">
-        <div class="trust-icon"><i class="fa-solid fa-shield-check text-blue"></i></div>
-        <div class="trust-text">
-            <h4>100% Authentic Quality</h4>
-            <p>Fresh handpicked items</p>
-        </div>
-    </div>
-    <div class="trust-badge-card">
-        <div class="trust-icon"><i class="fa-solid fa-rotate-left text-orange"></i></div>
-        <div class="trust-text">
-            <h4>7-Day Easy Returns</h4>
-            <p>Hassle-free return policy</p>
-        </div>
-    </div>
-    <div class="trust-badge-card">
-        <div class="trust-icon"><i class="fa-solid fa-qrcode text-purple"></i></div>
-        <div class="trust-text">
-            <h4>100% Secure UPI</h4>
-            <p>GPay, PhonePe & Paytm</p>
-        </div>
-    </div>
-</div>
-
-<!-- Shop By Category Section -->
-<section class="categories-section-box" style="width: 95%; max-width: 1300px; margin: 40px auto; background: white; border-radius: 20px; padding: 25px 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid #e2e8f0;">
-    <div class="section-title-wrap" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid #f1f5f9;">
-        <h2 style="font-size:22px; font-weight:800; color:#0f172a; margin:0;"><i class="fa-solid fa-layer-group text-green"></i> Shop by Category</h2>
-        <a href="/categories" style="color:#059669; font-weight:800; text-decoration:none; font-size:13.5px;">View All Categories <i class="fa-solid fa-chevron-right"></i></a>
-    </div>
-
-    <div class="category-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 14px;">
-        <a href="/" class="category-card {% if not selected_category %}active{% endif %}">
-            <span style="font-size:30px;">🌟</span>
-            <span style="font-weight:800;">All Items</span>
-        </a>
-
-        {% if categories %}
-            {% for cat in categories %}
-            <a href="/?category={{ cat['name'] }}" class="category-card {% if selected_category == cat['name'] %}active{% endif %}">
-                <span style="font-size:30px;">{{ cat['icon'] }}</span>
-                <span style="font-weight:800;">{{ cat['name'] }}</span>
-            </a>
-            {% endfor %}
-        {% endif %}
-    </div>
-</section>
-
-<!-- Today's Deals Section -->
-<section class="deals-section-box" style="width: 95%; max-width: 1300px; margin: 40px auto; background: #fff7ed; border-radius: 20px; padding: 25px 20px; border: 1.5px solid #ffedd5; box-shadow: 0 4px 20px rgba(249,115,22,0.04);">
-    <div class="section-title-wrap" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid #ffedd5;">
-        <h2 style="font-size:22px; font-weight:800; color:#9a3412; margin:0;"><i class="fa-solid fa-bolt text-yellow"></i> Flash Deals & Discounts</h2>
-        <a href="/offers" style="color:#ea580c; font-weight:800; text-decoration:none; font-size:13.5px;">All Special Offers <i class="fa-solid fa-chevron-right"></i></a>
-    </div>
-
-    <div class="deal-container" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+<!-- Flash Deals Compact Horizontal Pill Bar -->
+<div class="flash-deals-pill-bar" style="width: 95%; max-width: 1300px; margin: 15px auto 20px auto; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 12px; padding: 8px 15px; display: flex; align-items: center; gap: 12px; overflow-x: auto;">
+    <span class="deals-pill-title" style="font-size: 13px; font-weight: 800; color: #c2410c; white-space: nowrap; display: flex; align-items: center; gap: 6px;">
+        <i class="fa-solid fa-bolt text-yellow"></i> Flash Deals:
+    </span>
+    <div class="deals-pill-scroll" style="display: flex; gap: 10px; overflow-x: auto; white-space: nowrap;">
         {% if deals %}
             {% for deal in deals %}
-            <div class="deal-box" style="background:white; padding:18px; border-radius:14px; border:1px solid #fed7aa; box-shadow:0 3px 10px rgba(0,0,0,0.03);">
-                <h3 style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:4px;">{{ deal['icon'] }} {{ deal['title'] }}</h3>
-                <p style="font-size:13.5px; font-weight:800; color:#ea580c; margin:0;">{{ deal['discount'] }}</p>
-            </div>
+            <a href="/offers" class="deal-mini-pill" style="background: white; border: 1px solid #ffedd5; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; color: #9a3412; text-decoration: none;">
+                <span>{{ deal['icon'] }} <b>{{ deal['title'] }}</b> - {{ deal['discount'] }}</span>
+            </a>
             {% endfor %}
         {% else %}
-            <div class="deal-box" style="background:white; padding:18px; border-radius:14px; border:1px solid #fed7aa; box-shadow:0 3px 10px rgba(0,0,0,0.03);">
-                <h3 style="font-size:17px; font-weight:800; color:#0f172a; margin-bottom:4px;">⚡ Special Mega Discount</h3>
-                <p style="font-size:13.5px; font-weight:800; color:#ea580c; margin:0;">Up to 40% OFF on Pickles & Sweets</p>
-            </div>
+            <a href="/offers" class="deal-mini-pill" style="background: white; border: 1px solid #ffedd5; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; color: #9a3412; text-decoration: none;">
+                <span>⚡ <b>Special Mega Sale</b>: Up to 40% OFF on Pickles & Sweets</span>
+            </a>
         {% endif %}
     </div>
-</section>
+</div>
 
 <!-- Clean Products Grid Section (Only Product Photo, Name, and Price) -->
-<section class="products-section-box" id="products" style="width: 95%; max-width: 1300px; margin: 40px auto;">
+<section class="products-section-box" id="products" style="width: 95%; max-width: 1300px; margin: 25px auto;">
     {% if selected_category %}
-    <div style="display: flex; justify-content: space-between; align-items: center; background: #ecfdf5; border: 1.5px solid #a7f3d0; padding: 16px 20px; border-radius: 16px; margin-bottom: 25px;">
-        <h2 style="color: #047857; margin: 0; font-size: 20px; font-weight: 800;"><i class="fa-solid fa-tag"></i> Category: "{{ selected_category }}"</h2>
-        <a href="/" style="background: #059669; color: white; text-decoration: none; padding: 8px 16px; border-radius: 10px; font-weight: 800; font-size: 13.5px;"><i class="fa-solid fa-xmark"></i> Show All Products</a>
+    <div style="display: flex; justify-content: space-between; align-items: center; background: #ecfdf5; border: 1.5px solid #a7f3d0; padding: 12px 18px; border-radius: 14px; margin-bottom: 20px;">
+        <h2 style="color: #047857; margin: 0; font-size: 18px; font-weight: 800;"><i class="fa-solid fa-tag"></i> Category: "{{ selected_category }}"</h2>
+        <a href="/" style="background: #059669; color: white; text-decoration: none; padding: 7px 14px; border-radius: 8px; font-weight: 800; font-size: 13px;"><i class="fa-solid fa-xmark"></i> Show All Products</a>
     </div>
     {% else %}
-    <div style="margin-bottom: 25px;">
-        <h2 style="font-size:24px; font-weight:800; color:#0f172a; margin:0;"><i class="fa-solid fa-store text-green"></i> Store Products</h2>
+    <div style="margin-bottom: 20px;">
+        <h2 style="font-size:22px; font-weight:800; color:#0f172a; margin:0;"><i class="fa-solid fa-store text-green"></i> Store Products</h2>
     </div>
     {% endif %}
 
@@ -223,44 +127,45 @@
         {% endfor %}
     </div>
     {% else %}
-    <div style="text-align:center; padding:50px 20px; background:white; border-radius:20px; border:1px solid #e2e8f0;">
-        <i class="fa-solid fa-box-open" style="font-size:40px; color:#cbd5e1; margin-bottom:10px;"></i>
-        <h3 style="font-size:18px; font-weight:800; color:#0f172a;">No Products Found</h3>
-        <p style="color:#64748b; margin-bottom:15px; font-size:13.5px;">Try searching for a different keyword or category.</p>
-        <a href="/" style="background:#059669; color:white; text-decoration:none; padding:10px 20px; border-radius:10px; font-weight:800; font-size:13.5px;">Browse All Products</a>
+    <div style="text-align:center; padding:40px 20px; background:white; border-radius:16px; border:1px solid #e2e8f0;">
+        <i class="fa-solid fa-box-open" style="font-size:36px; color:#cbd5e1; margin-bottom:10px;"></i>
+        <h3 style="font-size:17px; font-weight:800; color:#0f172a;">No Products Found</h3>
+        <p style="color:#64748b; margin-bottom:12px; font-size:13px;">Try searching for a different keyword or category.</p>
+        <a href="/" style="background:#059669; color:white; text-decoration:none; padding:8px 18px; border-radius:8px; font-weight:800; font-size:13px;">Browse All Products</a>
     </div>
     {% endif %}
 </section>
 
-<!-- Customer Support Contact & Message Box Section -->
-<section style="width: 95%; max-width: 1300px; margin: 50px auto 30px auto; background: white; border-radius: 20px; padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.04); border: 1px solid #e2e8f0;">
-    <div style="display: flex; gap: 35px; flex-wrap: wrap; align-items: center;">
-        <div style="flex: 1; min-width: 280px;">
-            <span style="background: #ecfdf5; color: #047857; padding: 5px 14px; border-radius: 20px; font-size: 12.5px; font-weight: 800;"><i class="fa-solid fa-headset"></i> 24/7 HELPLINE SUPPORT</span>
-            <h2 style="font-size: 26px; font-weight: 800; margin: 12px 0 10px; color: #0f172a;">Need Help or Have a Question?</h2>
-            <p style="color: #64748b; line-height: 1.6; margin-bottom: 20px; font-size: 14px;">Our dedicated Customer Care support team is available to assist with your orders, returns, and product inquiries.</p>
+<!-- Compact Side-by-Side Box: Customer Support & TeluguPeopleStore Info -->
+<section style="width: 95%; max-width: 1300px; margin: 35px auto 25px auto; background: white; border-radius: 18px; padding: 25px; box-shadow: 0 4px 20px rgba(0,0,0,0.03); border: 1px solid #e2e8f0;">
+    <div style="display: flex; gap: 25px; flex-wrap: wrap;">
+        <!-- Left Column: Customer Support & Message Form -->
+        <div style="flex: 1; min-width: 280px; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 20px; border-radius: 14px;">
+            <span style="background: #059669; color: white; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 800;"><i class="fa-solid fa-headset"></i> 24/7 SUPPORT</span>
+            <h3 style="font-size: 18px; font-weight: 800; margin: 8px 0 6px; color: #0f172a;">Need Help or Have a Question?</h3>
+            <p style="color: #475569; font-size: 12.5px; line-height: 1.5; margin-bottom: 12px;">📞 <b>{{ cc_phone }}</b> &nbsp;|&nbsp; <i class="fa-brands fa-whatsapp text-green"></i> <b>{{ cc_whatsapp }}</b></p>
             
-            <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; padding: 20px; border-radius: 18px; display: flex; align-items: center; gap: 16px;">
-                <div style="font-size: 34px; color: #059669;"><i class="fa-solid fa-headset"></i></div>
-                <div>
-                    <h4 style="margin: 0; color: #059669; font-size: 14.5px; font-weight: 800;">Customer Care Helpline & Support</h4>
-                    <p style="margin: 4px 0 2px; font-weight: 800; font-size: 17px; color: #0f172a;">📞 {{ cc_phone }} &nbsp;|&nbsp; <i class="fa-brands fa-whatsapp text-green"></i> {{ cc_whatsapp }}</p>
-                    <span style="font-size: 12.5px; color: #475569;"><i class="fa-solid fa-clock"></i> {{ cc_timing }}</span>
+            <form action="/send_message" method="POST">
+                <div style="display: flex; gap: 8px; margin-bottom: 8px;">
+                    <input type="text" name="name" placeholder="Your Name" value="{{ username or '' }}" required style="flex:1; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; background:white;">
+                    <input type="text" name="phone" placeholder="Phone" required style="flex:1; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12px; background:white;">
                 </div>
-            </div>
+                <textarea name="message" placeholder="Type message..." required style="width: 100%; height: 55px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; resize: none; font-size: 12px; margin-bottom: 8px; font-family: inherit; background:white;"></textarea>
+                <button type="submit" style="width: 100%; background: #059669; color: white; border: none; padding: 9px; border-radius: 8px; font-weight: 800; font-size: 12.5px; cursor: pointer;"><i class="fa-solid fa-paper-plane"></i> Send Message</button>
+            </form>
         </div>
 
-        <div style="flex: 1.2; min-width: 280px; background: #f8fafc; padding: 30px; border-radius: 18px; border: 1px solid #e2e8f0;">
-            <h3 style="margin-bottom: 14px; color: #0f172a; font-size: 19px; font-weight: 800;"><i class="fa-solid fa-paper-plane text-green"></i> Write a Message to Support</h3>
-            <form action="/send_message" method="POST">
-                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
-                    <input type="text" name="name" placeholder="Your Full Name" value="{{ username or '' }}" required style="flex:1; min-width: 140px; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; background:white;">
-                    <input type="text" name="phone" placeholder="Phone Number" required style="flex:1; min-width: 140px; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; background:white;">
-                </div>
-                <input type="email" name="email" placeholder="Email Address (Optional)" style="width: 100%; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13.5px; margin-bottom: 10px; background:white;">
-                <textarea name="message" placeholder="Type your message or inquiry here..." required style="width: 100%; height: 90px; padding: 11px; border: 1.5px solid #cbd5e1; border-radius: 10px; resize: none; font-size: 13.5px; margin-bottom: 14px; font-family: inherit; background:white;"></textarea>
-                <button type="submit" style="width: 100%; background: #059669; color: white; border: none; padding: 13px; border-radius: 10px; font-weight: 800; font-size: 14.5px; cursor: pointer;"><i class="fa-solid fa-paper-plane"></i> Send Message to Support</button>
-            </form>
+        <!-- Right Column: TeluguPeopleStore Info & Quick Details -->
+        <div style="flex: 1; min-width: 280px; background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0 0 6px 0;">🛒 TeluguPeopleStore</h3>
+                <p style="font-size: 12.5px; color: #64748b; line-height: 1.5; margin-bottom: 12px;">Your trusted online destination for authentic regional pickles, sweets, spices, and everyday essentials delivered directly to your home.</p>
+            </div>
+
+            <div style="background: white; border: 1px solid #e2e8f0; padding: 12px 15px; border-radius: 10px;">
+                <div style="font-size: 11px; color: #64748b; font-weight: 700; margin-bottom: 4px;"><i class="fa-solid fa-clock text-green"></i> Operating Timings: <b>{{ cc_timing }}</b></div>
+                <div style="font-size: 11px; color: #64748b; font-weight: 700;"><i class="fa-solid fa-location-dot text-red"></i> Store Location: <b>{{ cc_address }}</b></div>
+            </div>
         </div>
     </div>
 </section>
@@ -317,27 +222,6 @@
         </div>
     </div>
 </footer>
-
-<script>
-let slides = document.querySelectorAll(".slide");
-let current = 0;
-
-function showSlides(){
-    if(slides.length === 0){
-        return;
-    }
-    slides.forEach(slide=>{
-        slide.style.display="none";
-    });
-    current++;
-    if(current > slides.length){
-        current = 1;
-    }
-    slides[current-1].style.display="block";
-    setTimeout(showSlides,3000);
-}
-showSlides();
-</script>
 
 <!-- Mobile App Bottom Navigation Bar -->
 <div class="mobile-bottom-nav">
