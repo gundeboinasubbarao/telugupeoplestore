@@ -4482,3 +4482,213 @@ select{
     background: #e2e8f0;
     color: #0a7d32;
 }
+
+/* =========================================================
+   MOBILE APP OPTIMIZATION & RESPONSIVE DESIGN (< 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+    /* Navbar Mobile App Header */
+    .navbar {
+        flex-direction: column;
+        padding: 10px 14px !important;
+        gap: 8px !important;
+    }
+
+    .navbar .logo {
+        font-size: 20px !important;
+        width: 100%;
+        text-align: center;
+    }
+
+    .navbar .search {
+        width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .navbar .search input {
+        padding: 8px 12px !important;
+        font-size: 13px !important;
+        border-radius: 8px 0 0 8px !important;
+    }
+
+    .navbar .search button {
+        padding: 8px 14px !important;
+        font-size: 13px !important;
+        border-radius: 0 8px 8px 0 !important;
+    }
+
+    /* Hide cluttered top desktop links on mobile phones */
+    .navbar .menu {
+        display: none !important;
+    }
+
+    /* Hero Banner Mobile Adjustments */
+    .hero-wrapper {
+        margin: 10px auto !important;
+        padding: 0 10px !important;
+    }
+
+    .hero-split-container {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    .hero-banner-fallback {
+        padding: 25px 15px !important;
+        border-radius: 16px !important;
+        min-height: auto !important;
+    }
+
+    .hero-banner-fallback h1 {
+        font-size: 22px !important;
+        margin-bottom: 6px !important;
+    }
+
+    .hero-banner-fallback p {
+        font-size: 13px !important;
+        margin-bottom: 15px !important;
+    }
+
+    .hero-banner-fallback .shop-btn {
+        padding: 10px 20px !important;
+        font-size: 14px !important;
+        border-radius: 20px !important;
+    }
+
+    .hero-right-video .video-card {
+        border-radius: 16px !important;
+    }
+
+    /* Trust Badges 2x2 Grid on Mobile */
+    .trust-badges-strip {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+        margin: 15px auto !important;
+        padding: 0 10px !important;
+    }
+
+    .trust-badge-card {
+        padding: 10px !important;
+        gap: 8px !important;
+        border-radius: 12px !important;
+    }
+
+    .trust-icon {
+        font-size: 20px !important;
+    }
+
+    .trust-text h4 {
+        font-size: 12px !important;
+    }
+
+    .trust-text p {
+        font-size: 10px !important;
+    }
+
+    /* 2-Column Product Grid on Mobile Phones */
+    .products, .products-grid, .offers-products-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+        padding: 0 10px !important;
+    }
+
+    .card, .product-card-pro, .offer-product-card {
+        border-radius: 14px !important;
+        padding: 8px !important;
+    }
+
+    .card img, .product-img, .offer-product-img {
+        height: 130px !important;
+    }
+
+    .card h3, .card-content h3, .product-title-link {
+        font-size: 13px !important;
+        line-height: 1.25 !important;
+        margin: 4px 0 !important;
+    }
+
+    .card p, .price, .current-price {
+        font-size: 15px !important;
+    }
+
+    .card button, .btn-cart-pro, .btn-buy-pro, .cart-btn {
+        padding: 8px 6px !important;
+        font-size: 11px !important;
+        border-radius: 8px !important;
+    }
+
+    .offer-card-buttons {
+        flex-direction: column !important;
+        gap: 4px !important;
+    }
+
+    /* Padding for Fixed Bottom Navigation Bar */
+    body.pro-body {
+        padding-bottom: 70px !important;
+    }
+
+    .pro-footer-elevation {
+        margin-bottom: 60px !important;
+    }
+}
+
+/* =========================================================
+   MOBILE BOTTOM NAVIGATION APP BAR (Fixed at bottom on phones)
+   ========================================================= */
+.mobile-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobile-bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 62px;
+        background: #ffffff;
+        border-top: 1px solid #e2e8f0;
+        box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.08);
+        z-index: 9999;
+        justify-content: space-around;
+        align-items: center;
+        padding: 4px 0;
+    }
+
+    .mobile-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #64748b;
+        font-size: 10.5px;
+        font-weight: 700;
+        position: relative;
+        flex: 1;
+        transition: color 0.2s ease;
+    }
+
+    .mobile-nav-item i {
+        font-size: 18px;
+        margin-bottom: 3px;
+    }
+
+    .mobile-nav-item.active, .mobile-nav-item:hover {
+        color: #0a7d32;
+    }
+
+    .mobile-cart-badge {
+        position: absolute;
+        top: 0;
+        right: 22px;
+        background: #ef4444;
+        color: white;
+        font-size: 9px;
+        font-weight: 800;
+        padding: 1px 5px;
+        border-radius: 10px;
+        box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+    }
+}

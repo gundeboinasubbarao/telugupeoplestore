@@ -508,6 +508,32 @@ showSlides();
 
 </script>
 
-</body>
+<!-- Mobile App Bottom Navigation Bar -->
+<div class="mobile-bottom-nav">
+    <a href="/" class="mobile-nav-item active">
+        <i class="fa-solid fa-house"></i>
+        <span>Home</span>
+    </a>
+    <a href="/categories" class="mobile-nav-item">
+        <i class="fa-solid fa-layer-group"></i>
+        <span>Categories</span>
+    </a>
+    <a href="/offers" class="mobile-nav-item">
+        <i class="fa-solid fa-fire text-orange"></i>
+        <span>Offers</span>
+    </a>
+    <a href="/my_orders" class="mobile-nav-item">
+        <i class="fa-solid fa-box"></i>
+        <span>Orders</span>
+    </a>
+    <a href="/cart" class="mobile-nav-item">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span>Cart</span>
+        {% if cart_count and cart_count > 0 %}
+        <span class="mobile-cart-badge">{{ cart_count }}</span>
+        {% endif %}
+    </a>
+</div>
 
+</body>
 </html>
