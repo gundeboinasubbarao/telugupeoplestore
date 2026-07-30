@@ -4692,3 +4692,104 @@ select{
         box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
     }
 }
+
+/* =========================================================
+   BLINKIT / ZEPTO / FLIPKART STYLE MOBILE APP STYLING
+   ========================================================= */
+.mobile-app-header-strip {
+    display: none;
+}
+
+.mobile-cat-scroll-bar {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .mobile-app-header-strip {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        padding: 4px 2px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+        margin-bottom: 4px;
+    }
+
+    .loc-pill {
+        font-size: 11.5px;
+        color: #ffffff;
+    }
+
+    .loc-pill span {
+        color: #34d399;
+        font-weight: 800;
+    }
+
+    .mobile-user-link {
+        color: #ffffff;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-decoration: none;
+        background: rgba(255,255,255,0.15);
+        padding: 3px 10px;
+        border-radius: 12px;
+    }
+
+    /* Zepto / Blinkit Horizontal Category Scroll Bar */
+    .mobile-cat-scroll-bar {
+        display: flex;
+        overflow-x: auto;
+        gap: 10px;
+        padding: 10px 14px;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .mobile-cat-scroll-bar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .mobile-cat-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        color: #334155;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        transition: all 0.2s ease;
+    }
+
+    .mobile-cat-pill.active, .mobile-cat-pill:hover {
+        background: #f0fdf4;
+        border-color: #0a7d32;
+        color: #0a7d32;
+    }
+
+    .pill-icon {
+        font-size: 15px;
+    }
+
+    /* Native Card Blinkit ADD+ Button */
+    .card button, .cart-btn {
+        background: #f0fdf4 !important;
+        color: #0a7d32 !important;
+        border: 1.5px solid #0a7d32 !important;
+        font-weight: 800 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .card button:hover, .cart-btn:hover {
+        background: #0a7d32 !important;
+        color: white !important;
+    }
+}

@@ -131,70 +131,64 @@
 </div>
 
 <nav class="navbar">
+    <div class="mobile-app-header-strip">
+        <div class="loc-pill">
+            <i class="fa-solid fa-bolt text-green"></i> <b>Express Delivery</b> to <span>Andhra & Telangana ▾</span>
+        </div>
+        {% if username %}
+        <a href="/account" class="mobile-user-link"><i class="fa-solid fa-user"></i> {{ username }}</a>
+        {% else %}
+        <a href="/login" class="mobile-user-link"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+        {% endif %}
+    </div>
 
     <div class="logo">
         🛒 TeluguPeopleStore
     </div>
 
     <form class="search" action="/" method="GET">
-
         <input
             type="text"
             name="search"
             value="{{ request.args.get('search','') }}"
-            placeholder="Search for products, groceries & brands...">
+            placeholder="🔍 Search Avakaya pickle, sweets, spices...">
 
         <button type="submit">
-            🔍 Search
+            Search
         </button>
-
     </form>
 
     <div class="menu">
-
         <a href="/">🏠 Home</a>
-
-        <a href="/categories">
-            📂 Categories
-        </a>
-
-        <a href="/offers" style="color: #ff9800; font-weight: bold;">
-            🔥 Offers
-        </a>
-
-        <a href="/cart">
-            🛒 Cart ({{ cart_count }})
-        </a>
-
-        <a href="/my_orders">
-            📦 My Orders
-        </a>
-
+        <a href="/categories">📂 Categories</a>
+        <a href="/offers" style="color: #ff9800; font-weight: bold;">🔥 Offers</a>
+        <a href="/cart">🛒 Cart ({{ cart_count }})</a>
+        <a href="/my_orders">📦 My Orders</a>
         {% if username %}
-
-            <a href="/account">
-                👤 {{ username }}
-            </a>
-
-            <a href="/logout">
-                🚪 Logout
-            </a>
-
+            <a href="/account">👤 {{ username }}</a>
+            <a href="/logout">🚪 Logout</a>
         {% else %}
-
-            <a href="/login">
-                Login
-            </a>
-
-            <a href="/admin">
-                Admin
-            </a>
-
+            <a href="/login">Login</a>
+            <a href="/admin">Admin</a>
         {% endif %}
-
     </div>
-
 </nav>
+
+<!-- Mobile Quick Category Horizontal Pills Bar (Blinkit / Zepto Style) -->
+<div class="mobile-cat-scroll-bar">
+    <a href="/" class="mobile-cat-pill {% if not selected_category %}active{% endif %}">
+        <span class="pill-icon">🌟</span>
+        <span class="pill-title">All Items</span>
+    </a>
+    {% if categories %}
+        {% for cat in categories %}
+        <a href="/categories?category={{ cat['name'] }}" class="mobile-cat-pill {% if selected_category == cat['name'] %}active{% endif %}">
+            <span class="pill-icon">{{ cat['icon'] }}</span>
+            <span class="pill-title">{{ cat['name'] }}</span>
+        </a>
+        {% endfor %}
+    {% endif %}
+</div>
 
 <!-- Hero Top Section with Split Banner & Side Video -->
 <div class="hero-wrapper">
