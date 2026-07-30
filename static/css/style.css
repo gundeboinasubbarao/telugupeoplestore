@@ -4793,3 +4793,165 @@ select{
         color: white !important;
     }
 }
+
+/* =========================================================
+   100% FLIPKART MOBILE APP STYLING & COMPONENTS (< 768px)
+   ========================================================= */
+@media (max-width: 768px) {
+    /* Flipkart Mobile Top Header */
+    .navbar {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+        padding: 8px 12px !important;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+    }
+
+    .navbar .logo {
+        font-size: 18px !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.3px;
+    }
+
+    .flipkart-plus-badge {
+        font-size: 10px;
+        color: #fbbf24;
+        font-style: italic;
+        font-weight: 800;
+        margin-left: 4px;
+    }
+
+    .navbar .search input {
+        border-radius: 8px 0 0 8px !important;
+        border: none !important;
+        padding: 9px 12px !important;
+        font-size: 13px !important;
+    }
+
+    .navbar .search button {
+        border-radius: 0 8px 8px 0 !important;
+        background: #fbbf24 !important;
+        color: #0f172a !important;
+        font-weight: 800 !important;
+        border: none !important;
+        padding: 9px 14px !important;
+    }
+
+    /* Flipkart Circular Category Bubbles Scroll Bar */
+    .mobile-cat-scroll-bar {
+        background: #ffffff !important;
+        padding: 12px 10px !important;
+        gap: 14px !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    .mobile-cat-pill {
+        flex-direction: column !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        gap: 4px !important;
+    }
+
+    .pill-icon {
+        width: 48px;
+        height: 48px;
+        background: #f0fdf4;
+        border: 1.5px solid #a7f3d0;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+        transition: transform 0.2s;
+    }
+
+    .mobile-cat-pill.active .pill-icon {
+        background: #059669;
+        border-color: #059669;
+        color: white;
+    }
+
+    .pill-title {
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        color: #334155 !important;
+    }
+
+    /* Flipkart 2-Column Product Cards Grid */
+    .products-grid, .products {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+        padding: 10px !important;
+    }
+
+    .product-card-pro, .card {
+        border-radius: 12px !important;
+        border: 1px solid #e2e8f0 !important;
+        background: #ffffff !important;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.03) !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
+
+    .product-img {
+        height: 140px !important;
+        padding: 8px !important;
+    }
+
+    .card-content {
+        padding: 10px !important;
+    }
+
+    .card-content h3 {
+        font-size: 12.5px !important;
+        font-weight: 700 !important;
+        line-height: 1.3 !important;
+        margin-bottom: 4px !important;
+        height: 34px !important;
+    }
+
+    .rating-badge-fk {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        background: #059669;
+        color: white;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 1px 5px;
+        border-radius: 4px;
+        margin-bottom: 4px;
+    }
+
+    .price-row-fk {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        margin: 4px 0 8px 0;
+    }
+
+    .price-row-fk .price {
+        font-size: 16px !important;
+        font-weight: 800 !important;
+        color: #0f172a !important;
+    }
+
+    .price-row-fk .orig-price {
+        font-size: 11.5px;
+        color: #94a3b8;
+        text-decoration: line-through;
+    }
+
+    .price-row-fk .off-pct {
+        font-size: 11px;
+        color: #059669;
+        font-weight: 800;
+    }
+
+    .btn-action-lg {
+        padding: 7px 4px !important;
+        font-size: 11px !important;
+        border-radius: 8px !important;
+    }
+}
