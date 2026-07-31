@@ -105,10 +105,11 @@ def login_required(f):
 
 
 def admin_required(f):
-    """Allow open access to administrative & product features for all users without requiring admin password approval."""
+    """Require admin authentication for administrative endpoints."""
     @wraps(f)
     def wrapper(*args, **kwargs):
-        session["is_admin"] = True
+        if not session.get("is_admin"):
+            return redirect(url_for("admin"))
         return f(*args, **kwargs)
     return wrapper
 
@@ -523,7 +524,6 @@ def login():
             session["user_id"] = user["id"]
             session["user_name"] = user["fullname"]
             session["user_email"] = user["email"]
-            session["is_admin"] = True
 
             return redirect("/")
 
@@ -539,8 +539,23 @@ def login():
 
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
-    session["is_admin"] = True
-    return redirect("/dashboard")
+    if session.get("is_admin"):
+        return redirect("/dashboard")
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+            session["is_admin"] = True
+            return redirect("/dashboard")
+        else:
+            return render_template(
+                "admin_login.html",
+                error="Invalid Admin Username or Password!"
+            )
+
+    return render_template("admin_login.html")
 
 
 @app.route("/admin_logout")
@@ -615,7 +630,6 @@ def register():
             session["user_id"] = user_id
             session["user_name"] = fullname
             session["user_email"] = email
-            session["is_admin"] = True
 
             return redirect("/")
 
