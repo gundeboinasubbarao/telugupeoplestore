@@ -1,0 +1,270 @@
+import os
+import sqlite3
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+IS_POSTGRES = bool(DATABASE_URL)
+
+if IS_POSTGRES:
+    import psycopg2
+    import psycopg2.extras
+    if DATABASE_URL.startswith("postgres://"):
+        DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+
+class PostgresRowDict(dict):
+    """
+    Dict wrapper supporting both key dict['col'] and integer index dict[0]
+    to mimic sqlite3.Row behavior seamlessly across the application.
+    """
+    def __init__(self, cursor, row):
+        super().__init__()
+        self._keys = [col[0] for col in cursor.description]
+        self._values = row
+        for k, v in zip(self._keys, row):
+            self[k] = v
+
+    def __getitem__(self, item):
+        if isinstance(item, int):
+            return self._values[item]
+        return super().__getitem__(item)
+
+
+class PostgresCursorWrapper:
+    def __init__(self, pg_cursor, pg_conn):
+        self._cursor = pg_cursor
+        self._conn = pg_conn
+        self.lastrowid = None
+
+    def execute(self, query, params=None):
+        formatted_query = query.replace("?", "%s")
+        
+        # If INSERT query without RETURNING, append RETURNING id to get lastrowid
+        trimmed_query = formatted_query.strip()
+        if trimmed_query.upper().startswith("INSERT") and "RETURNING" not in trimmed_query.upper():
+            formatted_query_returning = formatted_query + " RETURNING id"
+            try:
+                if params:
+                    self._cursor.execute(formatted_query_returning, params)
+                else:
+                    self._cursor.execute(formatted_query_returning)
+                res = self._cursor.fetchone()
+                if res:
+                    self.lastrowid = res[0]
+                return self
+            except Exception:
+                # Fallback if table doesn't have an 'id' column or RETURNING failed
+                pass
+
+        if params:
+            self._cursor.execute(formatted_query, params)
+        else:
+            self._cursor.execute(formatted_query)
+        return self
+
+    def executemany(self, query, params_list):
+        formatted_query = query.replace("?", "%s")
+        self._cursor.executemany(formatted_query, params_list)
+        return self
+
+    def fetchone(self):
+        row = self._cursor.fetchone()
+        if row is None:
+            return None
+        return PostgresRowDict(self._cursor, row)
+
+    def fetchall(self):
+        rows = self._cursor.fetchall()
+        if not rows:
+            return []
+        return [PostgresRowDict(self._cursor, row) for row in rows]
+
+    def close(self):
+        self._cursor.close()
+
+
+class PostgresConnWrapper:
+    def __init__(self, pg_conn):
+        self._conn = pg_conn
+
+    def cursor(self):
+        return PostgresCursorWrapper(self._conn.cursor(), self._conn)
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+    def close(self):
+        self._conn.close()
+
+    def row_factory(self, *args, **kwargs):
+        pass
+
+
+def get_db():
+    if IS_POSTGRES:
+        conn = psycopg2.connect(DATABASE_URL)
+        return PostgresConnWrapper(conn)
+    else:
+        conn = sqlite3.connect("store.db")
+        conn.row_factory = sqlite3.Row
+        return conn
+
+
+def init_db():
+    """Create all required tables automatically if they do not exist yet."""
+    conn = get_db()
+    cursor = conn.cursor()
+
+    pk_type = "SERIAL PRIMARY KEY" if IS_POSTGRES else "INTEGER PRIMARY KEY AUTOINCREMENT"
+    timestamp_type = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
+
+    tables = [
+        f"""
+        CREATE TABLE IF NOT EXISTS products(
+            id {pk_type},
+            name TEXT,
+            price INTEGER,
+            original_price INTEGER,
+            is_offer INTEGER DEFAULT 0,
+            delivery_charge INTEGER DEFAULT 0,
+            image TEXT,
+            image2 TEXT,
+            image3 TEXT,
+            image4 TEXT,
+            description TEXT,
+            category TEXT
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS cart(
+            id {pk_type},
+            product_id INTEGER,
+            quantity INTEGER,
+            user_id INTEGER
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS orders(
+            id {pk_type},
+            customer_name TEXT,
+            phone TEXT,
+            address TEXT,
+            status TEXT DEFAULT 'Pending',
+            user_id INTEGER,
+            payment_status TEXT DEFAULT 'Pending Verification',
+            payment_method TEXT DEFAULT 'UPI',
+            transaction_id TEXT,
+            payment_proof TEXT,
+            is_seen INTEGER DEFAULT 0
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS order_items(
+            id {pk_type},
+            order_id INTEGER NOT NULL,
+            product_id INTEGER NOT NULL,
+            quantity INTEGER NOT NULL,
+            price INTEGER NOT NULL
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS users(
+            id {pk_type},
+            fullname TEXT,
+            email TEXT UNIQUE,
+            phone TEXT,
+            password TEXT,
+            is_approved INTEGER DEFAULT 0
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS banners(
+            id {pk_type},
+            image TEXT
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS categories(
+            id {pk_type},
+            name TEXT UNIQUE NOT NULL,
+            icon TEXT DEFAULT '🛍️',
+            min_order_amount INTEGER DEFAULT 0
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS settings(
+            key TEXT PRIMARY KEY,
+            value TEXT
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS deals(
+            id {pk_type},
+            title TEXT NOT NULL,
+            discount TEXT NOT NULL,
+            icon TEXT DEFAULT '⚡'
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS product_reviews(
+            id {pk_type},
+            product_id INTEGER NOT NULL,
+            user_name TEXT NOT NULL,
+            rating INTEGER NOT NULL,
+            comment TEXT NOT NULL,
+            created_at {timestamp_type}
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS returns(
+            id {pk_type},
+            order_id INTEGER,
+            product_id INTEGER NOT NULL,
+            user_id INTEGER,
+            customer_name TEXT NOT NULL,
+            phone TEXT,
+            reason TEXT NOT NULL,
+            status TEXT DEFAULT 'Pending',
+            created_at {timestamp_type},
+            is_seen INTEGER DEFAULT 0
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS messages(
+            id {pk_type},
+            user_id INTEGER,
+            name TEXT NOT NULL,
+            email TEXT,
+            phone TEXT,
+            message TEXT NOT NULL,
+            created_at {timestamp_type}
+        )
+        """
+    ]
+
+    for stmt in tables:
+        cursor.execute(stmt)
+
+    # Insert default sample products if products table is empty
+    try:
+        cursor.execute("SELECT COUNT(*) FROM products")
+        count_row = cursor.fetchone()
+        count = count_row[0] if count_row else 0
+        if count == 0:
+            sample_products = [
+                ("Coconut Mix", 200, "coconut1.jpeg"),
+                ("Coconut Special", 250, "coconut2.jpeg"),
+                ("Coconut Combo", 300, "coconut3.jpeg"),
+                ("Coconut Water", 40, "coconut4.jpeg"),
+            ]
+            cursor.executemany(
+                "INSERT INTO products(name, price, image) VALUES (?, ?, ?)",
+                sample_products
+            )
+    except Exception as e:
+        print(f"Sample product insertion skipped or failed: {e}")
+
+    conn.commit()
+    conn.close()

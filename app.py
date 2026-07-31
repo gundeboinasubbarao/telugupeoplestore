@@ -5,7 +5,15 @@ from functools import wraps
 import sqlite3
 import os
 
+from db_helper import get_db, init_db
+
 app = Flask(__name__)
+
+# Initialize database schema automatically on startup
+try:
+    init_db()
+except Exception as e:
+    print(f"Database initialization error: {e}")
 
 # NOTE: move this to an environment variable before deploying anywhere public
 # e.g. app.secret_key = os.environ.get("SECRET_KEY", "dev-only-fallback")
@@ -52,11 +60,6 @@ def admin_required(f):
         return f(*args, **kwargs)
     return wrapper
 
-
-def get_db():
-    conn = sqlite3.connect("store.db")
-    conn.row_factory = sqlite3.Row
-    return conn
 
 
 def get_settings():
