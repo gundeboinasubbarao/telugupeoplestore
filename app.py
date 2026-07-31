@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect, request, url_for, session, jsonify
+from flask import Flask, render_template, redirect, request, url_for, session, jsonify, g
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
@@ -32,7 +32,19 @@ def trigger_init_db():
 
 
 
+@app.teardown_appcontext
+def close_db_connection(exception=None):
+    db_conn = getattr(g, 'db_conn', None)
+    if db_conn is not None:
+        try:
+            db_conn.close()
+        except Exception:
+            pass
+        g.db_conn = None
+
+
 # NOTE: move this to an environment variable before deploying anywhere public
+
 # e.g. app.secret_key = os.environ.get("SECRET_KEY", "dev-only-fallback")
 app.secret_key = "telugupeoplestore123"
 app.config["UPLOAD_FOLDER"] = "static/images"

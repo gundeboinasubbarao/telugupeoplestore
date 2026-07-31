@@ -204,20 +204,28 @@ def get_db_status():
 
 
 
-def get_db():
+try:
+    from flask import g, has_request_context
+except ImportError:
+    g = None
+    def has_request_context():
+        return False
+
+
+def _create_db_connection():
     if IS_POSTGRES:
         try:
             url_to_use = DATABASE_URL
             if url_to_use.startswith("postgres://"):
                 url_to_use = url_to_use.replace("postgres://", "postgresql://", 1)
-            conn = psycopg2.connect(url_to_use)
+            conn = psycopg2.connect(url_to_use, connect_timeout=5)
             return PostgresConnWrapper(conn)
         except Exception as e:
             print(f"[DB ERROR] Could not connect to PostgreSQL via DATABASE_URL: {e}", file=sys.stderr)
             if "sslmode" not in DATABASE_URL:
                 try:
                     ssl_url = url_to_use + ("&sslmode=require" if "?" in url_to_use else "?sslmode=require")
-                    conn = psycopg2.connect(ssl_url)
+                    conn = psycopg2.connect(ssl_url, connect_timeout=5)
                     return PostgresConnWrapper(conn)
                 except Exception as e2:
                     print(f"[DB ERROR] SSL retry also failed: {e2}", file=sys.stderr)
@@ -230,6 +238,15 @@ def get_db():
         conn = sqlite3.connect("store.db")
         conn.row_factory = sqlite3.Row
         return conn
+
+
+def get_db():
+    if has_request_context():
+        if not hasattr(g, 'db_conn') or g.db_conn is None:
+            g.db_conn = _create_db_connection()
+        return g.db_conn
+    return _create_db_connection()
+
 
 
 
