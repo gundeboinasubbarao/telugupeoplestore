@@ -16,17 +16,20 @@ except Exception as e:
     print(f"Database initialization error: {e}")
 
 @app.route("/check-db")
+@app.route("/check_db")
 def check_db():
     status = get_db_status()
     return jsonify(status)
 
 @app.route("/init-db")
+@app.route("/init_db")
 def trigger_init_db():
     try:
         init_db()
         return jsonify({"status": "success", "message": "Database init_db triggered successfully!"})
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)})
+
 
 
 # NOTE: move this to an environment variable before deploying anywhere public
