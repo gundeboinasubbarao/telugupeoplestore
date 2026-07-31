@@ -1,8 +1,9 @@
 import os
 import sqlite3
+import sys
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
-IS_POSTGRES = bool(DATABASE_URL)
+IS_POSTGRES = bool(DATABASE_URL and DATABASE_URL.strip())
 
 if IS_POSTGRES:
     import psycopg2
@@ -104,8 +105,26 @@ class PostgresConnWrapper:
 
 def get_db():
     if IS_POSTGRES:
-        conn = psycopg2.connect(DATABASE_URL)
-        return PostgresConnWrapper(conn)
+        try:
+            # Try connecting with sslmode=prefer or sslmode=require if needed
+            conn = psycopg2.connect(DATABASE_URL)
+            return PostgresConnWrapper(conn)
+        except Exception as e:
+            print(f"[DB ERROR] Could not connect to PostgreSQL via DATABASE_URL: {e}", file=sys.stderr)
+            # Try appending sslmode=require if not present
+            if "sslmode" not in DATABASE_URL:
+                try:
+                    ssl_url = DATABASE_URL + ("&sslmode=require" if "?" in DATABASE_URL else "?sslmode=require")
+                    conn = psycopg2.connect(ssl_url)
+                    return PostgresConnWrapper(conn)
+                except Exception as e2:
+                    print(f"[DB ERROR] SSL retry also failed: {e2}", file=sys.stderr)
+            
+            # Fallback to local SQLite so application never crashes with 500 error
+            print("[DB FALLBACK] Falling back to local store.db SQLite connection", file=sys.stderr)
+            conn = sqlite3.connect("store.db")
+            conn.row_factory = sqlite3.Row
+            return conn
     else:
         conn = sqlite3.connect("store.db")
         conn.row_factory = sqlite3.Row
@@ -114,157 +133,162 @@ def get_db():
 
 def init_db():
     """Create all required tables automatically if they do not exist yet."""
-    conn = get_db()
-    cursor = conn.cursor()
-
-    pk_type = "SERIAL PRIMARY KEY" if IS_POSTGRES else "INTEGER PRIMARY KEY AUTOINCREMENT"
-    timestamp_type = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
-
-    tables = [
-        f"""
-        CREATE TABLE IF NOT EXISTS products(
-            id {pk_type},
-            name TEXT,
-            price INTEGER,
-            original_price INTEGER,
-            is_offer INTEGER DEFAULT 0,
-            delivery_charge INTEGER DEFAULT 0,
-            image TEXT,
-            image2 TEXT,
-            image3 TEXT,
-            image4 TEXT,
-            description TEXT,
-            category TEXT
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS cart(
-            id {pk_type},
-            product_id INTEGER,
-            quantity INTEGER,
-            user_id INTEGER
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS orders(
-            id {pk_type},
-            customer_name TEXT,
-            phone TEXT,
-            address TEXT,
-            status TEXT DEFAULT 'Pending',
-            user_id INTEGER,
-            payment_status TEXT DEFAULT 'Pending Verification',
-            payment_method TEXT DEFAULT 'UPI',
-            transaction_id TEXT,
-            payment_proof TEXT,
-            is_seen INTEGER DEFAULT 0
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS order_items(
-            id {pk_type},
-            order_id INTEGER NOT NULL,
-            product_id INTEGER NOT NULL,
-            quantity INTEGER NOT NULL,
-            price INTEGER NOT NULL
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS users(
-            id {pk_type},
-            fullname TEXT,
-            email TEXT UNIQUE,
-            phone TEXT,
-            password TEXT,
-            is_approved INTEGER DEFAULT 0
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS banners(
-            id {pk_type},
-            image TEXT
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS categories(
-            id {pk_type},
-            name TEXT UNIQUE NOT NULL,
-            icon TEXT DEFAULT '🛍️',
-            min_order_amount INTEGER DEFAULT 0
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS settings(
-            key TEXT PRIMARY KEY,
-            value TEXT
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS deals(
-            id {pk_type},
-            title TEXT NOT NULL,
-            discount TEXT NOT NULL,
-            icon TEXT DEFAULT '⚡'
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS product_reviews(
-            id {pk_type},
-            product_id INTEGER NOT NULL,
-            user_name TEXT NOT NULL,
-            rating INTEGER NOT NULL,
-            comment TEXT NOT NULL,
-            created_at {timestamp_type}
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS returns(
-            id {pk_type},
-            order_id INTEGER,
-            product_id INTEGER NOT NULL,
-            user_id INTEGER,
-            customer_name TEXT NOT NULL,
-            phone TEXT,
-            reason TEXT NOT NULL,
-            status TEXT DEFAULT 'Pending',
-            created_at {timestamp_type},
-            is_seen INTEGER DEFAULT 0
-        )
-        """,
-        f"""
-        CREATE TABLE IF NOT EXISTS messages(
-            id {pk_type},
-            user_id INTEGER,
-            name TEXT NOT NULL,
-            email TEXT,
-            phone TEXT,
-            message TEXT NOT NULL,
-            created_at {timestamp_type}
-        )
-        """
-    ]
-
-    for stmt in tables:
-        cursor.execute(stmt)
-
-    # Insert default sample products if products table is empty
     try:
-        cursor.execute("SELECT COUNT(*) FROM products")
-        count_row = cursor.fetchone()
-        count = count_row[0] if count_row else 0
-        if count == 0:
-            sample_products = [
-                ("Coconut Mix", 200, "coconut1.jpeg"),
-                ("Coconut Special", 250, "coconut2.jpeg"),
-                ("Coconut Combo", 300, "coconut3.jpeg"),
-                ("Coconut Water", 40, "coconut4.jpeg"),
-            ]
-            cursor.executemany(
-                "INSERT INTO products(name, price, image) VALUES (?, ?, ?)",
-                sample_products
-            )
-    except Exception as e:
-        print(f"Sample product insertion skipped or failed: {e}")
+        conn = get_db()
+        cursor = conn.cursor()
 
-    conn.commit()
-    conn.close()
+        # Determine PK type based on connection type
+        is_pg = hasattr(conn, "_conn")
+        pk_type = "SERIAL PRIMARY KEY" if is_pg else "INTEGER PRIMARY KEY AUTOINCREMENT"
+        timestamp_type = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP"
+
+        tables = [
+            f"""
+            CREATE TABLE IF NOT EXISTS products(
+                id {pk_type},
+                name TEXT,
+                price INTEGER,
+                original_price INTEGER,
+                is_offer INTEGER DEFAULT 0,
+                delivery_charge INTEGER DEFAULT 0,
+                image TEXT,
+                image2 TEXT,
+                image3 TEXT,
+                image4 TEXT,
+                description TEXT,
+                category TEXT
+            )
+            """,
+            f"""
+            CREATE TABLE IF NOT EXISTS cart(
+                id {pk_type},
+                product_id INTEGER,
+                quantity INTEGER,
+                user_id INTEGER
+            )
+            """,
+            f"""
+            CREATE TABLE IF NOT EXISTS orders(
+                id {pk_type},
+                customer_name TEXT,
+                phone TEXT,
+                address TEXT,
+                status TEXT DEFAULT 'Pending',
+                user_id INTEGER,
+                payment_status TEXT DEFAULT 'Pending Verification',
+                payment_method TEXT DEFAULT 'UPI',
+                transaction_id TEXT,
+                payment_proof TEXT,
+                is_seen INTEGER DEFAULT 0
+            )
+            """,
+            f"""
+            CREATE TABLE IF NOT EXISTS order_items(
+                id {pk_type},
+                order_id INTEGER NOT NULL,
+                product_id INTEGER NOT NULL,
+                quantity INTEGER NOT NULL,
+                price INTEGER NOT NULL
+            )
+            """,
+            f"""
+            CREATE TABLE IF NOT EXISTS users(
+                id {pk_type},
+                fullname TEXT,
+                email TEXT UNIQUE,
+                phone TEXT,
+                password TEXT,
+                is_approved INTEGER DEFAULT 0
+            )
+            """,
+            f"""
+            CREATE TABLE IF NOT EXISTS banners(
+                id {pk_type},
+                image TEXT
+            )
+            """,
+            f"""
+            CREATE TABLE IF NOT EXISTS categories(
+                id {pk_type},
+                name TEXT UNIQUE NOT NULL,
+                icon TEXT DEFAULT '🛍️',
+                min_order_amount INTEGER DEFAULT 0
+            )
+            """,
+            f"""
+            CREATE TABLE IF NOT EXISTS settings(
+                key TEXT PRIMARY KEY,
+                value TEXT
+            )
+            """,
+            f"""
+            CREATE TABLE IF NOT EXISTS deals(
+                id {pk_type},
+                title TEXT NOT NULL,
+                discount TEXT NOT NULL,
+                icon TEXT DEFAULT '⚡'
+            )
+            """,
+            f"""
+            CREATE TABLE IF NOT EXISTS product_reviews(
+                id {pk_type},
+                product_id INTEGER NOT NULL,
+                user_name TEXT NOT NULL,
+                rating INTEGER NOT NULL,
+                comment TEXT NOT NULL,
+                created_at {timestamp_type}
+            )
+            """,
+            f"""
+            CREATE TABLE IF NOT EXISTS returns(
+                id {pk_type},
+                order_id INTEGER,
+                product_id INTEGER NOT NULL,
+                user_id INTEGER,
+                customer_name TEXT NOT NULL,
+                phone TEXT,
+                reason TEXT NOT NULL,
+                status TEXT DEFAULT 'Pending',
+                created_at {timestamp_type},
+                is_seen INTEGER DEFAULT 0
+            )
+            """,
+            f"""
+            CREATE TABLE IF NOT EXISTS messages(
+                id {pk_type},
+                user_id INTEGER,
+                name TEXT NOT NULL,
+                email TEXT,
+                phone TEXT,
+                message TEXT NOT NULL,
+                created_at {timestamp_type}
+            )
+            """
+        ]
+
+        for stmt in tables:
+            cursor.execute(stmt)
+
+        # Insert default sample products if products table is empty
+        try:
+            cursor.execute("SELECT COUNT(*) FROM products")
+            count_row = cursor.fetchone()
+            count = count_row[0] if count_row else 0
+            if count == 0:
+                sample_products = [
+                    ("Coconut Mix", 200, "coconut1.jpeg"),
+                    ("Coconut Special", 250, "coconut2.jpeg"),
+                    ("Coconut Combo", 300, "coconut3.jpeg"),
+                    ("Coconut Water", 40, "coconut4.jpeg"),
+                ]
+                cursor.executemany(
+                    "INSERT INTO products(name, price, image) VALUES (?, ?, ?)",
+                    sample_products
+                )
+        except Exception as e:
+            print(f"Sample product insertion skipped or failed: {e}")
+
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print(f"[DB INIT ERROR] Failed to initialize database: {e}", file=sys.stderr)
