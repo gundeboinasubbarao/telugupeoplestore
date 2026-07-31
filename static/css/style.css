@@ -2128,6 +2128,37 @@ select{
     cursor: pointer;
 }
 
+/* ORDERED ITEMS LIST IN ADMIN */
+.ordered-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 300px;
+}
+
+.item-mini-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.mini-item-img {
+    width: 45px;
+    height: 45px;
+    min-width: 45px;
+    min-height: 45px;
+    max-width: 45px;
+    max-height: 45px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+}
+
 /* ORDER PAYMENT APPROVAL CELL */
 .payment-proof-cell {
     max-width: 200px;
