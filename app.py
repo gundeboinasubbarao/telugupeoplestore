@@ -1,11 +1,11 @@
-from flask import Flask, render_template, redirect, request, url_for, session
+from flask import Flask, render_template, redirect, request, url_for, session, jsonify
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 import sqlite3
 import os
 
-from db_helper import get_db, init_db
+from db_helper import get_db, init_db, get_db_status
 
 app = Flask(__name__)
 
@@ -14,6 +14,20 @@ try:
     init_db()
 except Exception as e:
     print(f"Database initialization error: {e}")
+
+@app.route("/check-db")
+def check_db():
+    status = get_db_status()
+    return jsonify(status)
+
+@app.route("/init-db")
+def trigger_init_db():
+    try:
+        init_db()
+        return jsonify({"status": "success", "message": "Database init_db triggered successfully!"})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)})
+
 
 # NOTE: move this to an environment variable before deploying anywhere public
 # e.g. app.secret_key = os.environ.get("SECRET_KEY", "dev-only-fallback")

@@ -103,24 +103,54 @@ class PostgresConnWrapper:
         pass
 
 
+def get_db_status():
+    """Return diagnostic information about current database connection."""
+    raw_url = os.environ.get("DATABASE_URL")
+    if not raw_url:
+        return {"postgres_env_set": False, "connected_type": "SQLite", "error": "DATABASE_URL environment variable is not set"}
+    
+    masked_url = raw_url
+    if "@" in masked_url:
+        proto_user, host_part = masked_url.split("@", 1)
+        masked_url = f"{proto_user.split(':')[0]}:****@{host_part}"
+
+    url_to_use = raw_url
+    if url_to_use.startswith("postgres://"):
+        url_to_use = url_to_use.replace("postgres://", "postgresql://", 1)
+
+    try:
+        conn = psycopg2.connect(url_to_use)
+        conn.close()
+        return {"postgres_env_set": True, "connected_type": "PostgreSQL", "error": None, "url": masked_url}
+    except Exception as e1:
+        # Try with sslmode=require
+        try:
+            ssl_url = url_to_use + ("&sslmode=require" if "?" in url_to_use else "?sslmode=require")
+            conn = psycopg2.connect(ssl_url)
+            conn.close()
+            return {"postgres_env_set": True, "connected_type": "PostgreSQL (with sslmode=require)", "error": None, "url": masked_url}
+        except Exception as e2:
+            return {"postgres_env_set": True, "connected_type": "SQLite (Fallback)", "error": f"Initial error: {e1} | SSL retry error: {e2}", "url": masked_url}
+
+
 def get_db():
     if IS_POSTGRES:
         try:
-            # Try connecting with sslmode=prefer or sslmode=require if needed
-            conn = psycopg2.connect(DATABASE_URL)
+            url_to_use = DATABASE_URL
+            if url_to_use.startswith("postgres://"):
+                url_to_use = url_to_use.replace("postgres://", "postgresql://", 1)
+            conn = psycopg2.connect(url_to_use)
             return PostgresConnWrapper(conn)
         except Exception as e:
             print(f"[DB ERROR] Could not connect to PostgreSQL via DATABASE_URL: {e}", file=sys.stderr)
-            # Try appending sslmode=require if not present
             if "sslmode" not in DATABASE_URL:
                 try:
-                    ssl_url = DATABASE_URL + ("&sslmode=require" if "?" in DATABASE_URL else "?sslmode=require")
+                    ssl_url = url_to_use + ("&sslmode=require" if "?" in url_to_use else "?sslmode=require")
                     conn = psycopg2.connect(ssl_url)
                     return PostgresConnWrapper(conn)
                 except Exception as e2:
                     print(f"[DB ERROR] SSL retry also failed: {e2}", file=sys.stderr)
             
-            # Fallback to local SQLite so application never crashes with 500 error
             print("[DB FALLBACK] Falling back to local store.db SQLite connection", file=sys.stderr)
             conn = sqlite3.connect("store.db")
             conn.row_factory = sqlite3.Row
@@ -129,6 +159,7 @@ def get_db():
         conn = sqlite3.connect("store.db")
         conn.row_factory = sqlite3.Row
         return conn
+
 
 
 def init_db():
