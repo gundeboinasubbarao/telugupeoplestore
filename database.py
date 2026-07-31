@@ -76,7 +76,7 @@ CREATE TABLE IF NOT EXISTS users(
     email TEXT UNIQUE,
     phone TEXT,
     password TEXT,
-    is_approved INTEGER DEFAULT 0
+    is_approved INTEGER DEFAULT 1
 )
 """)
 
@@ -169,6 +169,24 @@ CREATE TABLE IF NOT EXISTS messages(
 
 
 
+
+
+# Check if categories exist, otherwise seed defaults
+cursor.execute("SELECT COUNT(*) FROM categories")
+cat_count = cursor.fetchone()[0]
+
+if cat_count == 0:
+    default_cats = [
+        ("Grocery", "🛒", 0),
+        ("Electronics", "📱", 0),
+        ("Fashion", "👗", 0),
+        ("Home", "🏠", 0),
+        ("Beauty", "💄", 0),
+        ("Accessories", "🎒", 0),
+        ("Pickles & Foods", "🌶️", 0),
+        ("Sarees & Clothing", "🥻", 0)
+    ]
+    cursor.executemany("INSERT INTO categories (name, icon, min_order_amount) VALUES (?, ?, ?)", default_cats)
 
 
 # Check if products already exist

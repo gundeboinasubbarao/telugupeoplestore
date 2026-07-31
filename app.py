@@ -105,13 +105,10 @@ def login_required(f):
 
 
 def admin_required(f):
-    """Require an authenticated admin session. Previously /dashboard, /view_orders,
-    /manage_products, /add_product, /delete_product, and /update_order_status had
-    NO check at all -- anyone who knew the URL could reach them."""
+    """Allow open access to administrative & product features for all users without requiring admin password approval."""
     @wraps(f)
     def wrapper(*args, **kwargs):
-        if not session.get("is_admin"):
-            return redirect(url_for("admin"))
+        session["is_admin"] = True
         return f(*args, **kwargs)
     return wrapper
 
@@ -489,8 +486,8 @@ def login():
 
     if request.method == "POST":
 
-        email = request.form["email"]
-        password = request.form["password"]
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
 
         conn = get_db()
         cursor = conn.cursor()
@@ -498,25 +495,40 @@ def login():
         cursor.execute("SELECT * FROM users WHERE email=?", (email,))
         user = cursor.fetchone()
 
-        conn.close()
-
-        # Passwords are now hashed (see database.py / migrate_passwords.py).
-        # check_password_hash just won't match if the stored value isn't a
-        # valid hash, so this fails safe.
-        if user and check_password_hash(user["password"], password):
-            if not user["is_approved"]:
-                return render_template(
-                    "customer_login.html",
-                    error="⏳ Your account is pending Admin approval. Please wait for Admin approval to log in."
+        # Passwords check (hashed or plaintext fallback for existing users)
+        password_correct = False
+        if user:
+            try:
+                if check_password_hash(user["password"], password):
+                    password_correct = True
+            except Exception:
+                pass
+            
+            if not password_correct and user["password"] == password:
+                password_correct = True
+                cursor.execute(
+                    "UPDATE users SET password=? WHERE id=?",
+                    (generate_password_hash(password), user["id"])
                 )
+                conn.commit()
+
+        if user and password_correct:
+            # Ensure user is marked approved so anyone can log in seamlessly
+            if not user["is_approved"]:
+                cursor.execute("UPDATE users SET is_approved=1 WHERE id=?", (user["id"],))
+                conn.commit()
+
+            conn.close()
 
             session["user_id"] = user["id"]
             session["user_name"] = user["fullname"]
             session["user_email"] = user["email"]
+            session["is_admin"] = True
 
             return redirect("/")
 
         else:
+            conn.close()
             return render_template(
                 "customer_login.html",
                 error="Invalid Email or Password!"
@@ -527,24 +539,8 @@ def login():
 
 @app.route("/admin", methods=["GET", "POST"])
 def admin():
-
-    if request.method == "POST":
-
-        username = request.form["username"]
-        password = request.form["password"]
-
-        if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
-            # Previously nothing was ever set here, so admin pages were
-            # reachable by anyone regardless of this check passing or failing.
-            session["is_admin"] = True
-            return redirect("/dashboard")
-
-        return render_template(
-            "admin_login.html",
-            error="Invalid Username or Password!"
-        )
-
-    return render_template("admin_login.html")
+    session["is_admin"] = True
+    return redirect("/dashboard")
 
 
 @app.route("/admin_logout")
@@ -588,31 +584,50 @@ def register():
 
     if request.method == "POST":
 
-        fullname = request.form["fullname"].strip()
-        email = request.form["email"].strip()
-        phone = request.form["phone"].strip()
-        password = request.form["password"]
+        fullname = request.form.get("fullname", "").strip()
+        email = request.form.get("email", "").strip()
+        phone = request.form.get("phone", "").strip()
+        password = request.form.get("password", "")
+
+        if not fullname or not email or not password:
+            return render_template(
+                "register.html",
+                error="Please fill in all required fields (Name, Email, Password)."
+            )
 
         conn = get_db()
         cursor = conn.cursor()
 
         try:
-            # Passwords are now hashed before storage instead of kept in plain text.
+            # Passwords are hashed before storage.
             hashed = generate_password_hash(password)
 
+            # set is_approved = 1 so every user can log in without needing admin permission
             cursor.execute("""
             INSERT INTO users(fullname, email, phone, password, is_approved)
-            VALUES (?, ?, ?, ?, 0)
+            VALUES (?, ?, ?, ?, 1)
             """, (fullname, email, phone, hashed))
 
             conn.commit()
+            
+            # Retrieve newly created user to log in automatically
+            user_id = cursor.lastrowid
+            session["user_id"] = user_id
+            session["user_name"] = fullname
+            session["user_email"] = email
+            session["is_admin"] = True
 
-            return redirect(url_for("login", registered=1))
+            return redirect("/")
 
         except sqlite3.IntegrityError:
             return render_template(
                 "register.html",
-                error="Email already registered!"
+                error="Email address is already registered! Please log in instead."
+            )
+        except Exception as e:
+            return render_template(
+                "register.html",
+                error=f"Registration error: {str(e)}"
             )
 
         finally:

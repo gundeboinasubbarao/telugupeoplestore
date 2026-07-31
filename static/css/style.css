@@ -4482,3 +4482,32 @@ select{
     background: #e2e8f0;
     color: #0a7d32;
 }
+
+/* ADMIN SELECT & FORM CONTROLS STYLING */
+.admin-select, .form-group select, .form-group input[type="text"], .form-group input[type="number"], .form-group textarea {
+    width: 100%;
+    padding: 13px 16px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: inherit;
+    color: #0f172a;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: auto;
+}
+
+.admin-select:focus, .form-group select:focus, .form-group input:focus, .form-group textarea:focus {
+    border-color: #0a7d32;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(10, 125, 50, 0.15);
+}
+
+.admin-select option, .form-group select option {
+    padding: 10px;
+    font-size: 14.5px;
+    color: #0f172a;
+    background-color: #ffffff;
+}
