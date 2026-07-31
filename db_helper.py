@@ -33,20 +33,40 @@ if IS_POSTGRES:
 
 class PostgresRowDict(dict):
     """
-    Dict wrapper supporting both key dict['col'] and integer index dict[0]
-    to mimic sqlite3.Row behavior seamlessly across the application.
+    Dict wrapper supporting:
+    1. Integer index access: row[0], row[1]
+    2. Case-insensitive key access: row['name'], row['NAME'], row['Name']
+    3. Attribute access: row.name, row.price
     """
     def __init__(self, cursor, row):
         super().__init__()
         self._keys = [col[0] for col in cursor.description]
         self._values = row
+        self._lower_map = {}
         for k, v in zip(self._keys, row):
             self[k] = v
+            lower_k = k.lower()
+            self[lower_k] = v
+            self._lower_map[lower_k] = v
 
     def __getitem__(self, item):
         if isinstance(item, int):
             return self._values[item]
+        if isinstance(item, str):
+            if super().__contains__(item):
+                return super().__getitem__(item)
+            lower_item = item.lower()
+            if lower_item in self._lower_map:
+                return self._lower_map[lower_item]
         return super().__getitem__(item)
+
+    def __getattr__(self, item):
+        if item in self:
+            return self[item]
+        lower_item = item.lower()
+        if lower_item in self._lower_map:
+            return self._lower_map[lower_item]
+        raise AttributeError(f"'PostgresRowDict' object has no attribute '{item}'")
 
 
 class PostgresCursorWrapper:
@@ -72,34 +92,67 @@ class PostgresCursorWrapper:
                     self.lastrowid = res[0]
                 return self
             except Exception:
-                # Fallback if table doesn't have an 'id' column or RETURNING failed
-                pass
+                try:
+                    self._conn.rollback()
+                except Exception:
+                    pass
 
-        if params:
-            self._cursor.execute(formatted_query, params)
-        else:
-            self._cursor.execute(formatted_query)
+        try:
+            if params:
+                self._cursor.execute(formatted_query, params)
+            else:
+                self._cursor.execute(formatted_query)
+        except Exception as e:
+            try:
+                self._conn.rollback()
+            except Exception:
+                pass
+            raise e
         return self
 
     def executemany(self, query, params_list):
         formatted_query = query.replace("?", "%s")
-        self._cursor.executemany(formatted_query, params_list)
+        try:
+            self._cursor.executemany(formatted_query, params_list)
+        except Exception as e:
+            try:
+                self._conn.rollback()
+            except Exception:
+                pass
+            raise e
         return self
 
     def fetchone(self):
-        row = self._cursor.fetchone()
-        if row is None:
+        try:
+            row = self._cursor.fetchone()
+            if row is None:
+                return None
+            return PostgresRowDict(self._cursor, row)
+        except Exception as e:
+            try:
+                self._conn.rollback()
+            except Exception:
+                pass
             return None
-        return PostgresRowDict(self._cursor, row)
 
     def fetchall(self):
-        rows = self._cursor.fetchall()
-        if not rows:
+        try:
+            rows = self._cursor.fetchall()
+            if not rows:
+                return []
+            return [PostgresRowDict(self._cursor, row) for row in rows]
+        except Exception as e:
+            try:
+                self._conn.rollback()
+            except Exception:
+                pass
             return []
-        return [PostgresRowDict(self._cursor, row) for row in rows]
 
     def close(self):
-        self._cursor.close()
+        try:
+            self._cursor.close()
+        except Exception:
+            pass
 
 
 class PostgresConnWrapper:
@@ -120,6 +173,7 @@ class PostgresConnWrapper:
 
     def row_factory(self, *args, **kwargs):
         pass
+
 
 
 def get_db_status():

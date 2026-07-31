@@ -80,12 +80,17 @@ def admin_required(f):
 
 
 def get_settings():
-    conn = get_db()
-    cursor = conn.cursor()
-    cursor.execute("SELECT key, value FROM settings")
-    rows = cursor.fetchall()
-    conn.close()
-    return {row["key"]: row["value"] for row in rows}
+    try:
+        conn = get_db()
+        cursor = conn.cursor()
+        cursor.execute("SELECT key, value FROM settings")
+        rows = cursor.fetchall()
+        conn.close()
+        return {row["key"]: row["value"] for row in rows}
+    except Exception as e:
+        print(f"[SETTINGS ERROR] {e}")
+        return {}
+
 
 
 @app.context_processor
