@@ -1,15 +1,34 @@
 import os
 import sqlite3
 import sys
+from urllib.parse import quote
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 IS_POSTGRES = bool(DATABASE_URL and DATABASE_URL.strip())
 
+def sanitize_db_url(raw_url):
+    if not raw_url:
+        return raw_url
+    url = raw_url.strip()
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql://", 1)
+
+    # Fix unencoded '@' inside password if present
+    # e.g. postgresql://user:pass@123@host:port/db
+    if url.count("@") > 1 and "://" in url:
+        proto, rest = url.split("://", 1)
+        userpass, host_db = rest.rsplit("@", 1)
+        if ":" in userpass:
+            username, password = userpass.split(":", 1)
+            encoded_password = quote(password, safe="")
+            return f"{proto}://{username}:{encoded_password}@{host_db}"
+    return url
+
 if IS_POSTGRES:
     import psycopg2
     import psycopg2.extras
-    if DATABASE_URL.startswith("postgres://"):
-        DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+    DATABASE_URL = sanitize_db_url(DATABASE_URL)
+
 
 
 class PostgresRowDict(dict):
@@ -109,14 +128,11 @@ def get_db_status():
     if not raw_url:
         return {"postgres_env_set": False, "connected_type": "SQLite", "error": "DATABASE_URL environment variable is not set"}
     
-    masked_url = raw_url
+    url_to_use = sanitize_db_url(raw_url)
+    masked_url = url_to_use
     if "@" in masked_url:
-        proto_user, host_part = masked_url.split("@", 1)
+        proto_user, host_part = masked_url.rsplit("@", 1)
         masked_url = f"{proto_user.split(':')[0]}:****@{host_part}"
-
-    url_to_use = raw_url
-    if url_to_use.startswith("postgres://"):
-        url_to_use = url_to_use.replace("postgres://", "postgresql://", 1)
 
     try:
         conn = psycopg2.connect(url_to_use)
@@ -131,6 +147,7 @@ def get_db_status():
             return {"postgres_env_set": True, "connected_type": "PostgreSQL (with sslmode=require)", "error": None, "url": masked_url}
         except Exception as e2:
             return {"postgres_env_set": True, "connected_type": "SQLite (Fallback)", "error": f"Initial error: {e1} | SSL retry error: {e2}", "url": masked_url}
+
 
 
 def get_db():
