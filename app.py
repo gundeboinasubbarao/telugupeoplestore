@@ -5,11 +5,30 @@ from functools import wraps
 import sqlite3
 import os
 
+import traceback
+
 from db_helper import get_db, init_db, get_db_status
 
 app = Flask(__name__)
 
+@app.errorhandler(500)
+def handle_500_error(e):
+    original_error = getattr(e, 'original_exception', e)
+    tb_str = "".join(traceback.format_exception(type(original_error), original_error, original_error.__traceback__))
+    print(f"[INTERNAL SERVER ERROR 500]\n{tb_str}")
+    return f"""
+    <html>
+        <head><title>500 Internal Server Error Diagnostic</title></head>
+        <body style="font-family: monospace; padding: 20px; background: #1e1e1e; color: #ff6b6b;">
+            <h2>⚠️ Internal Server Error (Diagnostic Traceback)</h2>
+            <pre style="background: #2d2d2d; color: #f8f8f2; padding: 15px; border-radius: 5px; overflow-x: auto;">{tb_str}</pre>
+            <p><a href="/check-db" style="color: #4ec9b0;">Check Database Connection (/check-db)</a></p>
+        </body>
+    </html>
+    """, 500
+
 # Lazy database initialization helper
+
 _db_initialized = False
 
 def ensure_db_initialized():
