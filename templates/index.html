@@ -328,25 +328,25 @@
 
 <div class="card">
 
-    <a href="/product/{{ product[0] }}">
+    <a href="/product/{{ product['id'] if product['id'] else product[0] }}">
 
         <img
         src="{{ url_for('static',
-        filename='images/' + product[3]) }}"
-        alt="{{ product[1] }}">
+        filename='images/' + (product['image'] if product['image'] else (product[3] or 'default.jpeg'))) }}"
+        alt="{{ product['name'] if product['name'] else product[1] }}">
 
     </a>
 
-    {% if product[4] %}
-    <span style="background: #e8f5e9; color: #0a7d32; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-bottom: 6px; display: inline-block;">🏷️ {{ product[4] }}</span>
+    {% if product['category'] or product[4] %}
+    <span style="background: #e8f5e9; color: #0a7d32; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-bottom: 6px; display: inline-block;">🏷️ {{ product['category'] if product['category'] else product[4] }}</span>
     {% endif %}
 
     <h3>
 
-        <a href="/product/{{ product[0] }}"
+        <a href="/product/{{ product['id'] if product['id'] else product[0] }}"
         style="text-decoration:none;color:black;">
 
-            {{ product[1] }}
+            {{ product['name'] if product['name'] else product[1] }}
 
         </a>
 
@@ -354,12 +354,12 @@
 
     <p>
 
-        ₹{{ product[2] }}
+        ₹{{ product['price'] if product['price'] else product[2] }}
 
     </p>
 
     <form
-        action="/add_to_cart/{{ product[0] }}"
+        action="/add_to_cart/{{ product['id'] if product['id'] else product[0] }}"
         method="GET">
 
         <button type="submit">
