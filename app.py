@@ -9,11 +9,18 @@ from db_helper import get_db, init_db, get_db_status
 
 app = Flask(__name__)
 
-# Initialize database schema automatically on startup
-try:
-    init_db()
-except Exception as e:
-    print(f"Database initialization error: {e}")
+# Lazy database initialization helper
+_db_initialized = False
+
+def ensure_db_initialized():
+    global _db_initialized
+    if not _db_initialized:
+        try:
+            init_db()
+            _db_initialized = True
+        except Exception as e:
+            print(f"Lazy database initialization error: {e}")
+
 
 @app.route("/check-db")
 @app.route("/check_db")
