@@ -73,7 +73,7 @@
 
             <div class="img-container">
                 <a href="/product/{{ p['id'] }}">
-                    <img src="{{ url_for('static', filename='images/' + p['image']) }}" alt="{{ p['name'] }}" class="offer-product-img">
+                    <img src="{{ url_for('static', filename='images/' + (p['image'] if p['image'] else 'default_product.png')) }}" alt="{{ p['name'] }}" class="offer-product-img">
                 </a>
             </div>
 

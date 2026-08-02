@@ -167,7 +167,7 @@
                 <h3 class="items-card-title"><i class="fa-solid fa-basket-shopping"></i> Items In Order ({{ order['items']|length }})</h3>
                 {% for item in order['items'] %}
                 <div class="order-item-card-pro">
-                    <img src="{{ url_for('static', filename='images/' + item['product_image']) }}" alt="{{ item['product_name'] }}" class="order-product-thumb">
+                    <img src="{{ url_for('static', filename='images/' + (item['product_image'] if item['product_image'] else 'default_product.png')) }}" alt="{{ item['product_name'] }}" class="order-product-thumb">
                     <div class="order-product-details">
                         <span class="item-cat-badge">{{ item['category'] or 'Store Product' }}</span>
                         <a href="/product/{{ item['product_id'] }}" class="product-name-link">{{ item['product_name'] }}</a>

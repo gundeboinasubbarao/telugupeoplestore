@@ -207,7 +207,7 @@
         {% for item in items %}
         <div class="order-product-row">
             <div class="product-thumb-box">
-                <img src="{{ url_for('static', filename='images/' + item['product_image']) }}" alt="{{ item['product_name'] }}">
+                <img src="{{ url_for('static', filename='images/' + (item['product_image'] if item['product_image'] else 'default_product.png')) }}" alt="{{ item['product_name'] }}">
             </div>
             <div class="product-info-col">
                 <h3>{{ item['product_name'] }}</h3>

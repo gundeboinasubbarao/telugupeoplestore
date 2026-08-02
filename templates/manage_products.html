@@ -84,7 +84,7 @@
                         <td style="padding: 16px 20px; font-weight: 800; color: #64748b;">#{{ product['id'] if product['id'] else product[0] }}</td>
                         
                         <td style="padding: 16px 20px;">
-                            <img src="{{ url_for('static', filename='images/' + (product['image'] if product['image'] else product[3])) }}" style="width: 50px; height: 50px; object-fit: contain; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; padding: 4px;">
+                            <img src="{{ url_for('static', filename='images/' + (product['image'] if product['image'] else (product[3] or 'default_product.png'))) }}" style="width: 50px; height: 50px; object-fit: contain; border-radius: 10px; border: 1px solid #e2e8f0; background: #f8fafc; padding: 4px;">
                         </td>
 
                         <td style="padding: 16px 20px;">

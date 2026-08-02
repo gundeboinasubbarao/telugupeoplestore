@@ -328,7 +328,7 @@
 
         <img
         src="{{ url_for('static',
-        filename='images/' + (product['image'] if product['image'] else (product[3] or 'default.jpeg'))) }}"
+        filename='images/' + (product['image'] if product['image'] else (product[3] or 'default_product.png'))) }}"
         alt="{{ product['name'] if product['name'] else product[1] }}">
 
     </a>

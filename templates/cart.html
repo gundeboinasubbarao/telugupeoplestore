@@ -70,7 +70,7 @@
 
                 {% for item in cart_items %}
                 <div class="pro-cart-item">
-                    <img class="pro-cart-img" src="{{ url_for('static', filename='images/' + item['image']) }}" alt="{{ item['name'] }}">
+                    <img class="pro-cart-img" src="{{ url_for('static', filename='images/' + (item['image'] if item['image'] else 'default_product.png')) }}" alt="{{ item['name'] }}">
                     <div class="pro-cart-info">
                         <span class="cat-tag">{{ item['category'] or 'General' }}</span>
                         <h3 class="item-name">{{ item['name'] }}</h3>

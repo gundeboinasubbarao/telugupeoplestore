@@ -54,7 +54,7 @@
                         </td>
                         <td>
                             <div style="display: flex; align-items: center; gap: 12px;">
-                                <img src="{{ url_for('static', filename='images/' + ret['product_image']) }}" alt="Product" class="proof-thumb">
+                                <img src="{{ url_for('static', filename='images/' + (ret['product_image'] if ret['product_image'] else 'default_product.png')) }}" alt="Product" class="proof-thumb">
                                 <div>
                                     <strong>{{ ret['product_name'] }}</strong>
                                 </div>

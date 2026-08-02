@@ -1474,6 +1474,45 @@ def delete_banner(id):
     return redirect(url_for("manage_banners"))
 
 
+# ================= Video Banner Management =================
+@app.route("/manage_video", methods=["GET", "POST"])
+@admin_required
+def manage_video():
+    conn = get_db()
+    cursor = conn.cursor()
+
+    if request.method == "POST":
+        video_file = request.files.get("video")
+        if video_file and video_file.filename != "" and allowed_video(video_file.filename):
+            filename = secure_filename(video_file.filename)
+            os.makedirs(app.config["VIDEO_FOLDER"], exist_ok=True)
+            video_file.save(os.path.join(app.config["VIDEO_FOLDER"], filename))
+
+            cursor.execute("SELECT value FROM settings WHERE key='home_video'")
+            row = cursor.fetchone()
+            if row:
+                cursor.execute("UPDATE settings SET value=? WHERE key='home_video'", (filename,))
+            else:
+                cursor.execute("INSERT INTO settings (key, value) VALUES ('home_video', ?)", (filename,))
+
+            conn.commit()
+            conn.close()
+            return redirect(url_for("manage_video"))
+        else:
+            cursor.execute("SELECT value FROM settings WHERE key='home_video'")
+            row = cursor.fetchone()
+            current_video = row["value"] if row else "video.mp4"
+            conn.close()
+            return render_template("manage_video.html", current_video=current_video, error="Please upload a valid video file (mp4, webm, ogg).")
+
+    cursor.execute("SELECT value FROM settings WHERE key='home_video'")
+    row = cursor.fetchone()
+    current_video = row["value"] if row else "video.mp4"
+    conn.close()
+    return render_template("manage_video.html", current_video=current_video)
+
+
+
 # ================= Deals Management =================
 @app.route("/manage_deals", methods=["GET", "POST"])
 @admin_required

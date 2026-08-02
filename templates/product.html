@@ -54,7 +54,7 @@
         <!-- Left: Interactive Gallery -->
         <div class="gallery-column">
             <div class="main-image-viewport">
-                <img id="mainDisplayImg" src="{{ url_for('static', filename='images/' + product['image']) }}" alt="{{ product['name'] }}" class="featured-img">
+                <img id="mainDisplayImg" src="{{ url_for('static', filename='images/' + (product['image'] if product['image'] else 'default_product.png')) }}" alt="{{ product['name'] }}" class="featured-img">
             </div>
 
             <!-- 4 Thumbnail Selector Images -->
